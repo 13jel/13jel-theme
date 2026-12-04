@@ -1,4 +1,116 @@
 /* 13jel – egna stilar */
+
+/* ---------- Designvariabler ---------- */
+:root {
+  /* Färger */
+  --jel-paper: #f3e9d8;        /* bakgrund, kraftpapper ljust */
+  --jel-paper-dark: #e6d5b8;   /* kort, sektioner */
+  --jel-ink: #2b2420;          /* text och konturer */
+  --jel-ink-soft: #5c4f45;     /* sekundär text */
+  --jel-accent: #c8553d;       /* knappar, länkar (terrakotta) */
+  --jel-accent-dark: #9e3f2b;  /* hover */
+  --jel-green: #588157;        /* detaljer */
+  --jel-white: #fffaf2;
+
+  /* Typsnitt */
+  --jel-font-heading: "Fraunces", Georgia, serif;
+  --jel-font-body: "Karla", system-ui, sans-serif;
+
+  /* Former */
+  --jel-border: 3px solid var(--jel-ink);
+  --jel-radius: 14px;
+  --jel-shadow: 4px 4px 0 var(--jel-ink);
+
+  /* Avstånd */
+  --jel-space-xs: 0.5rem;
+  --jel-space-s: 1rem;
+  --jel-space-m: 2rem;
+  --jel-space-l: 4rem;
+  --jel-max-width: 1200px;
+}
+
+/* ---------- Bas ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
+  background-color: var(--jel-paper);
+  color: var(--jel-ink);
+  font-family: var(--jel-font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--jel-font-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 var(--jel-space-s);
+}
+
+h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); }
+h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); }
+h3 { font-size: 1.375rem; }
+
+a {
+  color: var(--jel-accent);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--jel-accent-dark);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------- Hjälpklasser ---------- */
+.jel-container {
+  width: 100%;
+  max-width: var(--jel-max-width);
+  margin-inline: auto;
+  padding-inline: var(--jel-space-s);
+}
+
+.jel-button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: var(--jel-accent);
+  color: var(--jel-white);
+  font-family: var(--jel-font-body);
+  font-weight: 700;
+  text-decoration: none;
+  border: var(--jel-border);
+  border-radius: var(--jel-radius);
+  box-shadow: var(--jel-shadow);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.jel-button:hover {
+  color: var(--jel-white);
+  background: var(--jel-accent-dark);
+}
+
+.jel-button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--jel-ink);
+}
+
+.jel-card {
+  background: var(--jel-paper-dark);
+  border: var(--jel-border);
+  border-radius: var(--jel-radius);
+  box-shadow: var(--jel-shadow);
+  padding: var(--jel-space-m);
 }
