@@ -1,0 +1,281 @@
+{%- liquid
+  if collection.handle == 'all'
+    assign title = section.settings.all_title
+  else
+    assign title = collection.title
+  endif
+
+  assign current_sort = collection.sort_by | default: collection.default_sort_by
+-%}
+
+{% paginate collection.products by section.settings.per_page %}
+  <div class="jel-collection">
+    <header class="jel-collection__header">
+      <h1>{{ title }}</h1>
+
+      {% if collection.description != blank %}
+        <div class="jel-collection__description">{{ collection.description }}</div>
+      {% elsif collection.handle == 'all' and section.settings.all_text != blank %}
+        <p class="jel-collection__description">{{ section.settings.all_text }}</p>
+      {% endif %}
+    </header>
+
+    <div class="jel-collection__toolbar">
+      {% if section.settings.show_tags and collection.all_tags.size > 0 %}
+        <nav class="jel-collection__tags" aria-label="Filtrera på tagg">
+          <a
+            href="{{ collection.url }}"
+            {% if current_tags == blank %}
+              class="is-active" aria-current="page"
+            {% endif %}
+          >
+            Alla
+          </a>
+
+          {% for tag in collection.all_tags %}
+            {% if current_tags contains tag %}
+              <a href="{{ collection.url }}" class="is-active" aria-current="page">{{ tag }}</a>
+            {% else %}
+              <a href="{{ collection.url }}/{{ tag | handleize }}">{{ tag }}</a>
+            {% endif %}
+          {% endfor %}
+        </nav>
+      {% endif %}
+
+      <form class="jel-collection__sort" method="get">
+        <label for="SortBy-{{ section.id }}">Sortera</label>
+        <select id="SortBy-{{ section.id }}" name="sort_by" onchange="this.form.submit()">
+          {% for option in collection.sort_options %}
+            {%- liquid
+              case option.value
+                when 'manual'
+                  assign label = 'Utvalda'
+                when 'best-selling'
+                  assign label = 'Mest sålda'
+                when 'title-ascending'
+                  assign label = 'Namn, A–Ö'
+                when 'title-descending'
+                  assign label = 'Namn, Ö–A'
+                when 'price-ascending'
+                  assign label = 'Pris, lägst först'
+                when 'price-descending'
+                  assign label = 'Pris, högst först'
+                when 'created-ascending'
+                  assign label = 'Äldst först'
+                when 'created-descending'
+                  assign label = 'Nyast först'
+                else
+                  assign label = option.name
+              endcase
+            -%}
+            <option value="{{ option.value }}" {% if option.value == current_sort %}selected{% endif %}>
+              {{- label -}}
+            </option>
+          {% endfor %}
+        </select>
+        <noscript>
+          <button type="submit" class="jel-button">Sortera</button>
+        </noscript>
+      </form>
+    </div>
+
+    <p class="jel-collection__count">
+      {{ collection.products_count }}
+      {% if collection.products_count == 1 %}mönster{% else %}mönster{% endif %}
+    </p>
+
+    {% if collection.products.size > 0 %}
+      <ul class="jel-grid">
+        {% for product in collection.products %}
+          <li>{% render 'jel-product-card', product: product %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="jel-card jel-collection__empty">
+        <p>Inga mönster hittades.</p>
+        <a href="{{ collection.url }}" class="jel-button">Visa alla</a>
+      </div>
+    {% endif %}
+
+    {% if paginate.pages > 1 %}
+      <nav class="jel-pagination" aria-label="Sidor">
+        {% if paginate.previous %}
+          <a href="{{ paginate.previous.url }}">← Föregående</a>
+        {% endif %}
+
+        {% for part in paginate.parts %}
+          {% if part.is_link %}
+            <a href="{{ part.url }}">{{ part.title }}</a>
+          {% elsif part.title contains 'hellip' %}
+            <span class="jel-pagination__gap">…</span>
+          {% else %}
+            <span class="is-current" aria-current="page">{{ part.title }}</span>
+          {% endif %}
+        {% endfor %}
+
+        {% if paginate.next %}
+          <a href="{{ paginate.next.url }}">Nästa →</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </div>
+{% endpaginate %}
+
+{% stylesheet %}
+  .jel-collection {
+    padding-block: var(--jel-space-l);
+  }
+
+  .jel-collection__header {
+    max-width: 40rem;
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-collection__description {
+    color: var(--jel-ink-soft);
+  }
+
+  /* Verktygsrad */
+  .jel-collection__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--jel-space-s);
+    padding-block: var(--jel-space-s);
+    border-top: var(--jel-border);
+    border-bottom: var(--jel-border);
+    margin-bottom: var(--jel-space-s);
+  }
+
+  .jel-collection__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--jel-space-xs);
+  }
+
+  .jel-collection__tags a {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border: 2px solid var(--jel-ink);
+    border-radius: 999px;
+    color: var(--jel-ink);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .jel-collection__tags a:hover {
+    background: var(--jel-paper-dark);
+    color: var(--jel-ink);
+  }
+
+  .jel-collection__tags a.is-active {
+    background: var(--jel-ink);
+    color: var(--jel-paper);
+  }
+
+  .jel-collection__sort {
+    display: flex;
+    align-items: center;
+    gap: var(--jel-space-xs);
+    font-weight: 700;
+  }
+
+  .jel-collection__sort select {
+    padding: 0.4rem 0.75rem;
+    background: var(--jel-paper);
+    color: var(--jel-ink);
+    border: 2px solid var(--jel-ink);
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .jel-collection__count {
+    font-size: 0.9rem;
+    color: var(--jel-ink-soft);
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-collection__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--jel-space-s);
+  }
+
+  /* Sidnumrering */
+  .jel-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--jel-space-xs);
+    margin-top: var(--jel-space-l);
+  }
+
+  .jel-pagination a,
+  .jel-pagination span {
+    min-width: 2.5rem;
+    padding: 0.4rem 0.75rem;
+    text-align: center;
+    border: 2px solid var(--jel-ink);
+    border-radius: 8px;
+    color: var(--jel-ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .jel-pagination a:hover {
+    background: var(--jel-paper-dark);
+  }
+
+  .jel-pagination .is-current {
+    background: var(--jel-ink);
+    color: var(--jel-paper);
+  }
+
+  .jel-pagination .jel-pagination__gap {
+    border-color: transparent;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Kollektion",
+  "settings": [
+    {
+      "type": "text",
+      "id": "all_title",
+      "label": "Rubrik för Alla mönster",
+      "default": "Alla mönster"
+    },
+    {
+      "type": "text",
+      "id": "all_text",
+      "label": "Text för Alla mönster",
+      "default": "Handritade sömlösa mönster att ladda ner. Filtrera på motiv eller sortera efter det du letar efter."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Visa taggfilter",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "per_page",
+      "label": "Mönster per sida",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Kollektion"
+    }
+  ]
+}
+{% endschema %}
