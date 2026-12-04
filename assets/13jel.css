@@ -30,11 +30,6 @@
 }
 
 /* ---------- Bas ---------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
 
 body {
   margin: 0;
@@ -66,12 +61,6 @@ a {
 
 a:hover {
   color: var(--jel-accent-dark);
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
 }
 
 /* ---------- Hjälpklasser ---------- */

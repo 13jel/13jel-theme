@@ -1,54 +1,196 @@
-<header>
-  <h2 class="header__title">
-    {{ shop.name | link_to: routes.root_url }}
-  </h2>
+<header class="jel-header full-width">
+  <div class="jel-container jel-header__inner">
+    <a href="{{ routes.root_url }}" class="jel-header__logo">
+      {{ shop.name }}
+    </a>
 
-  <div class="header__menu">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+    <nav class="jel-header__menu" aria-label="Huvudmeny">
+      {% for link in section.settings.menu.links %}
+        <a
+          href="{{ link.url }}"
+          {% if link.active %}
+            class="is-active" aria-current="page"
+          {% endif %}
+        >
+          {{- link.title -}}
+        </a>
+      {% endfor %}
+    </nav>
 
-  <div class="header__icons">
-    {% if shop.customer_accounts_enabled %}
-      {{ 'icon-account.svg' | inline_asset_content | link_to: routes.account_url }}
-    {% endif %}
-
-    <a href="{{ routes.cart_url }}">
-      {% if cart.item_count > 0 %}
-        <sup>{{ cart.item_count }}</sup>
+    <div class="jel-header__icons">
+      {% if shop.customer_accounts_enabled %}
+        <a href="{{ routes.account_url }}" class="jel-header__icon" aria-label="Mitt konto">
+          {{ 'icon-account.svg' | inline_asset_content }}
+        </a>
       {% endif %}
 
-      {{ 'icon-cart.svg' | inline_asset_content }}
-    </a>
+      <a
+        href="{{ routes.cart_url }}"
+        class="jel-header__icon jel-header__cart"
+        aria-label="Varukorg, {{ cart.item_count }} mönster"
+      >
+        {{ 'icon-cart.svg' | inline_asset_content }}
+        {% if cart.item_count > 0 %}
+          <span class="jel-header__count">{{ cart.item_count }}</span>
+        {% endif %}
+      </a>
+
+      <details class="jel-header__mobile">
+        <summary aria-label="Meny">
+          <span></span>
+          <span></span>
+          <span></span>
+        </summary>
+        <nav class="jel-header__mobile-menu" aria-label="Mobilmeny">
+          {% for link in section.settings.menu.links %}
+            <a href="{{ link.url }}">{{ link.title }}</a>
+          {% endfor %}
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
 
 {% stylesheet %}
-  header {
-    height: 5rem;
+  .jel-header {
+    background: var(--jel-paper);
+    border-bottom: var(--jel-border);
+  }
+
+  .jel-header__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--jel-space-s);
+    min-height: 5rem;
   }
-  header a {
-    position: relative;
+
+  .jel-header__logo {
+    font-family: var(--jel-font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--jel-ink);
     text-decoration: none;
-    color: var(--color-foreground);
   }
-  header a sup {
-    position: absolute;
-    left: 100%;
-    overflow: hidden;
-    max-width: var(--page-margin);
+
+  .jel-header__logo:hover {
+    color: var(--jel-accent);
   }
-  header svg {
-    width: 2rem;
-  }
-  header .header__menu,
-  header .header__icons {
+
+  .jel-header__menu {
     display: flex;
-    gap: 1rem;
+    gap: var(--jel-space-m);
+  }
+
+  .jel-header__menu a {
+    color: var(--jel-ink);
+    font-weight: 700;
+    text-decoration: none;
+    padding-block: 0.25rem;
+    border-bottom: 3px solid transparent;
+  }
+
+  .jel-header__menu a:hover,
+  .jel-header__menu a.is-active {
+    color: var(--jel-ink);
+    border-bottom-color: var(--jel-accent);
+  }
+
+  .jel-header__icons {
+    display: flex;
+    align-items: center;
+    gap: var(--jel-space-s);
+  }
+
+  .jel-header__icon {
+    position: relative;
+    display: flex;
+    color: var(--jel-ink);
+  }
+
+  .jel-header__icon svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .jel-header__count {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.6rem;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    padding-inline: 0.25rem;
+    display: grid;
+    place-items: center;
+    background: var(--jel-accent);
+    color: var(--jel-white);
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 2px solid var(--jel-ink);
+    border-radius: 999px;
+  }
+
+  /* Mobilmeny */
+  .jel-header__mobile {
+    display: none;
+    position: relative;
+  }
+
+  .jel-header__mobile summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0.5rem;
+  }
+
+  .jel-header__mobile summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .jel-header__mobile summary span {
+    width: 1.5rem;
+    height: 3px;
+    background: var(--jel-ink);
+    border-radius: 3px;
+  }
+
+  .jel-header__mobile-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.75rem);
+    z-index: 10;
+    min-width: 12rem;
+    display: flex;
+    flex-direction: column;
+    background: var(--jel-paper-dark);
+    border: var(--jel-border);
+    border-radius: var(--jel-radius);
+    box-shadow: var(--jel-shadow);
+    padding: var(--jel-space-xs);
+  }
+
+  .jel-header__mobile-menu a {
+    color: var(--jel-ink);
+    font-weight: 700;
+    text-decoration: none;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+  }
+
+  .jel-header__mobile-menu a:hover {
+    background: var(--jel-paper);
+  }
+
+  @media (max-width: 800px) {
+    .jel-header__menu {
+      display: none;
+    }
+
+    .jel-header__mobile {
+      display: block;
+    }
   }
 {% endstylesheet %}
 
@@ -59,7 +201,8 @@
     {
       "type": "link_list",
       "id": "menu",
-      "label": "t:labels.menu"
+      "label": "t:labels.menu",
+      "default": "main-menu"
     }
   ]
 }

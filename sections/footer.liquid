@@ -1,39 +1,102 @@
-<footer>
-  <div class="footer__copyright">
-    &copy;
-    {{ 'now' | date: '%Y' }}
-    {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
-  </div>
+<footer class="jel-footer full-width">
+  <div class="jel-container jel-footer__top">
+    <div class="jel-footer__brand">
+      <a href="{{ routes.root_url }}" class="jel-footer__logo">{{ shop.name }}</a>
+      {% if section.settings.tagline != blank %}
+        <p>{{ section.settings.tagline }}</p>
+      {% endif %}
+    </div>
 
-  <div class="footer__links">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
-
-  <div class="footer__payment">
-    {% if section.settings.show_payment_icons %}
-      {% for type in shop.enabled_payment_types %}
-        {{ type | payment_type_svg_tag }}
+    <nav class="jel-footer__links" aria-label="Sidfotsmeny">
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}">{{ link.title }}</a>
       {% endfor %}
+    </nav>
+  </div>
+
+  <div class="jel-container jel-footer__bottom">
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+
+    {% if section.settings.show_payment_icons %}
+      <div class="jel-footer__payment">
+        {% for type in shop.enabled_payment_types %}
+          {{ type | payment_type_svg_tag }}
+        {% endfor %}
+      </div>
     {% endif %}
   </div>
 </footer>
 
 {% stylesheet %}
-  footer {
+  /* Trycker ner footern till botten på korta sidor */
+  .shopify-section:has(> .jel-footer) {
+    margin-top: auto;
+  }
+
+  .jel-footer {
+    margin-top: var(--jel-space-l);
+    background: var(--jel-ink);
+    color: var(--jel-paper);
+    border-top: var(--jel-border);
+  }
+
+  .jel-footer__top {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    margin-top: 2rem;
+    gap: var(--jel-space-m);
+    padding-block: var(--jel-space-m);
   }
-  footer a {
+
+  .jel-footer__logo {
+    font-family: var(--jel-font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--jel-paper);
     text-decoration: none;
-    color: var(--color-foreground);
   }
-  footer .footer__links,
-  footer .footer__payment {
+
+  .jel-footer__brand p {
+    margin-top: var(--jel-space-xs);
+    max-width: 22rem;
+    color: var(--jel-paper-dark);
+  }
+
+  .jel-footer__links {
     display: flex;
-    gap: 1rem;
+    flex-direction: column;
+    gap: var(--jel-space-xs);
+  }
+
+  .jel-footer__links a {
+    color: var(--jel-paper);
+    text-decoration: none;
+  }
+
+  .jel-footer__links a:hover {
+    color: var(--jel-accent);
+  }
+
+  .jel-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--jel-space-s);
+    padding-block: var(--jel-space-s);
+    border-top: 1px solid var(--jel-ink-soft);
+    font-size: 0.9rem;
+    color: var(--jel-paper-dark);
+  }
+
+  .jel-footer__payment {
+    display: flex;
+    gap: var(--jel-space-xs);
+  }
+
+  .jel-footer__payment svg {
+    width: 2.5rem;
+    height: auto;
   }
 {% endstylesheet %}
 
@@ -42,9 +105,16 @@
   "name": "t:general.footer",
   "settings": [
     {
+      "type": "text",
+      "id": "tagline",
+      "label": "Slogan",
+      "default": "Handritade sömlösa mönster"
+    },
+    {
       "type": "link_list",
       "id": "menu",
-      "label": "t:labels.menu"
+      "label": "t:labels.menu",
+      "default": "footer"
     },
     {
       "type": "checkbox",
