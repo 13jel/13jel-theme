@@ -1,0 +1,127 @@
+<div
+  class="jel-hero full-width"
+  {% if section.settings.pattern != blank %}
+    style="background-image: url('{{ section.settings.pattern | image_url: width: 1200 }}'); background-size: {{ section.settings.tile_size }}px;"
+  {% endif %}
+>
+  <div class="jel-container jel-hero__inner">
+    <div class="jel-card jel-hero__card">
+      {% if section.settings.eyebrow != blank %}
+        <p class="jel-hero__eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+
+      <h1>{{ section.settings.heading }}</h1>
+
+      {% if section.settings.text != blank %}
+        <div class="jel-hero__text">{{ section.settings.text }}</div>
+      {% endif %}
+
+      {% if section.settings.button_label != blank %}
+        <a
+          href="{{ section.settings.button_link | default: routes.all_products_collection_url }}"
+          class="jel-button"
+        >
+          {{- section.settings.button_label -}}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .jel-hero {
+    background-color: var(--jel-paper-dark);
+    background-repeat: repeat;
+    border-bottom: var(--jel-border);
+  }
+
+  .jel-hero__inner {
+    padding-block: var(--jel-space-l);
+  }
+
+  .jel-hero__card {
+    max-width: 34rem;
+    background: var(--jel-paper);
+  }
+
+  .jel-hero__eyebrow {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--jel-accent);
+    margin-bottom: var(--jel-space-xs);
+  }
+
+  .jel-hero__text {
+    margin-bottom: var(--jel-space-m);
+    color: var(--jel-ink-soft);
+  }
+
+  @media (min-width: 800px) {
+    .jel-hero__inner {
+      padding-block: calc(var(--jel-space-l) * 1.5);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Liten rubrik ovanför",
+      "default": "Handritat i Procreate"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Sömlösa mönster med karaktär"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Ladda ner, använd och skapa. Välj licens efter hur du ska använda mönstret.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Knapptext",
+      "default": "Utforska mönster"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Knapplänk"
+    },
+    {
+      "type": "header",
+      "content": "Bakgrundsmönster"
+    },
+    {
+      "type": "image_picker",
+      "id": "pattern",
+      "label": "Mönsterbild (sömlös)"
+    },
+    {
+      "type": "range",
+      "id": "tile_size",
+      "label": "Storlek på mönsterruta",
+      "min": 100,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "default": 300
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Hero"
+    }
+  ]
+}
+{% endschema %}

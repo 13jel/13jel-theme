@@ -1,0 +1,45 @@
+{% comment %}
+  Produktkort för ett mönster.
+  Används på startsidan och kollektionssidor.
+
+  Parametrar:
+  - product (valfri) – utan produkt visas ett platshållarkort
+{% endcomment %}
+
+{%- if product != blank -%}
+  <a href="{{ product.url }}" class="jel-product-card">
+    <div class="jel-product-card__image">
+      {% if product.featured_image %}
+        {{
+          product.featured_image
+          | image_url: width: 600
+          | image_tag:
+            loading: 'lazy',
+            alt: product.title,
+            widths: '300, 450, 600',
+            sizes: '(min-width: 800px) 25vw, 50vw'
+        }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'jel-placeholder' }}
+      {% endif %}
+    </div>
+
+    <div class="jel-product-card__info">
+      <h3>{{ product.title }}</h3>
+      <p class="jel-product-card__price">
+        {% if product.price_varies %}Från {% endif %}
+        {{- product.price_min | money -}}
+      </p>
+    </div>
+  </a>
+{%- else -%}
+  <div class="jel-product-card jel-product-card--placeholder">
+    <div class="jel-product-card__image">
+      {{ 'product-1' | placeholder_svg_tag: 'jel-placeholder' }}
+    </div>
+    <div class="jel-product-card__info">
+      <h3>Mönsternamn</h3>
+      <p class="jel-product-card__price">99 kr</p>
+    </div>
+  </div>
+{%- endif -%}

@@ -1,0 +1,75 @@
+{%- liquid
+  assign featured = section.settings.collection
+  if featured == blank
+    assign featured = collections.all
+  endif
+-%}
+
+<div class="jel-featured">
+  <div class="jel-featured__header">
+    <h2>{{ section.settings.heading }}</h2>
+    <a href="{{ featured.url }}">Se alla mönster →</a>
+  </div>
+
+  <ul class="jel-grid">
+    {% for product in featured.products limit: section.settings.limit %}
+      <li>{% render 'jel-product-card', product: product %}</li>
+    {% else %}
+      {% for i in (1..4) %}
+        <li>{% render 'jel-product-card' %}</li>
+      {% endfor %}
+    {% endfor %}
+  </ul>
+</div>
+
+{% stylesheet %}
+  .jel-featured {
+    padding-block: var(--jel-space-l);
+  }
+
+  .jel-featured__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--jel-space-s);
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-featured__header a {
+    font-weight: 700;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Utvalda mönster",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Nya mönster"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Kollektion (tom = alla mönster)"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Antal mönster",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Utvalda mönster"
+    }
+  ]
+}
+{% endschema %}
