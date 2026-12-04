@@ -1,13 +1,37 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "jel-hero",
-      "settings": {}
+      "settings": {
+        "eyebrow": "Handritat i Procreate",
+        "heading": "Sömlösa mönster med karaktär",
+        "text": "<p>Ladda ner, använd och skapa. Välj licens efter hur du ska använda mönstret.</p>",
+        "button_label": "Utforska mönster",
+        "button_link": "",
+        "pattern": "shopify://shop_images/beegreen-scaled_c0d003f3-0695-40ef-9333-b158c889699c.png",
+        "tile_size": 300
+      }
     },
     "featured": {
       "type": "jel-featured-patterns",
-      "settings": {}
+      "settings": {
+        "heading": "Nya mönster",
+        "collection": "",
+        "limit": 8
+      }
     }
   },
-  "order": ["hero", "featured"]
+  "order": [
+    "hero",
+    "featured"
+  ]
 }
