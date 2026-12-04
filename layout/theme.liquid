@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
+    {% # Google Tag Manager + samtycke – så tidigt som möjligt %}
+    {% render 'jel-gtm-head' %}
+
     {% # Inlined CSS Variables %}
     {% render 'css-variables' %}
 
@@ -22,10 +25,22 @@
   </head>
 
   <body>
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-W7RBNMWL"
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden"
+      ></iframe>
+    </noscript>
+
     {% sections 'header-group' %}
 
     {{ content_for_layout }}
 
     {% sections 'footer-group' %}
+
+    {% # E-handelshändelser till GTM %}
+    {% render 'jel-datalayer' %}
   </body>
 </html>
