@@ -1,0 +1,280 @@
+<div class="jel-cart-page">
+  <h1>Varukorg</h1>
+
+  {% if cart.item_count > 0 %}
+    <form action="{{ routes.cart_url }}" method="post" class="jel-cart">
+      {%- comment -%} Vänster: mönster i varukorgen {%- endcomment -%}
+      <ul class="jel-cart__items">
+        {% for item in cart.items %}
+          <li class="jel-cart__item">
+            <a href="{{ item.url }}" class="jel-cart__image">
+              {% if item.image %}
+                {{ item.image | image_url: width: 300 | image_tag: alt: item.product.title, loading: 'lazy' }}
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'jel-placeholder' }}
+              {% endif %}
+            </a>
+
+            <div class="jel-cart__details">
+              <h2 class="jel-cart__title">
+                <a href="{{ item.url }}">{{ item.product.title }}</a>
+              </h2>
+
+              {% unless item.product.has_only_default_variant %}
+                <p class="jel-cart__license">Licens: <strong>{{ item.variant.title }}</strong></p>
+              {% endunless %}
+
+              {% if item.quantity > 1 %}
+                <p class="jel-cart__quantity">Antal: {{ item.quantity }}</p>
+              {% endif %}
+
+              <a href="{{ item.url_to_remove }}" class="jel-cart__remove">Ta bort</a>
+            </div>
+
+            <p class="jel-cart__price">{{ item.final_line_price | money }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+
+      {%- comment -%} Höger: sammanfattning {%- endcomment -%}
+      <aside class="jel-card jel-cart__summary">
+        <h2>Sammanfattning</h2>
+
+        <dl class="jel-cart__totals">
+          <div>
+            <dt>Mönster</dt>
+            <dd>{{ cart.item_count }} st</dd>
+          </div>
+          <div>
+            <dt>Leverans</dt>
+            <dd>Digital, direkt</dd>
+          </div>
+          <div class="jel-cart__total">
+            <dt>Totalt</dt>
+            <dd>{{ cart.total_price | money }}</dd>
+          </div>
+        </dl>
+
+        <p class="jel-cart__tax">Moms ingår. Rabattkoder anges i kassan.</p>
+
+        <label class="jel-cart__consent">
+          <input
+            type="checkbox"
+            name="attributes[Samtycke digital leverans]"
+            value="Ja"
+            required
+          >
+          <span>{{ section.settings.consent_text }}</span>
+        </label>
+
+        <button type="submit" name="checkout" class="jel-button jel-cart__checkout">
+          Till kassan
+        </button>
+
+        <a href="{{ routes.all_products_collection_url }}" class="jel-cart__continue">
+          ← Fortsätt titta på mönster
+        </a>
+      </aside>
+    </form>
+  {% else %}
+    <div class="jel-card jel-cart__empty">
+      <p>Din varukorg är tom.</p>
+      <a href="{{ routes.all_products_collection_url }}" class="jel-button">Utforska mönster</a>
+    </div>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .jel-cart-page {
+    padding-block: var(--jel-space-l);
+  }
+
+  .jel-cart-page > h1 {
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-cart {
+    display: grid;
+    gap: var(--jel-space-l);
+  }
+
+  @media (min-width: 900px) {
+    .jel-cart {
+      grid-template-columns: 1fr 22rem;
+      align-items: start;
+    }
+
+    .jel-cart__summary {
+      position: sticky;
+      top: var(--jel-space-m);
+    }
+  }
+
+  /* Rader */
+  .jel-cart__items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: var(--jel-border);
+  }
+
+  .jel-cart__item {
+    display: grid;
+    grid-template-columns: 6rem 1fr auto;
+    gap: var(--jel-space-s);
+    align-items: start;
+    padding-block: var(--jel-space-s);
+    border-bottom: var(--jel-border);
+  }
+
+  .jel-cart__image {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: var(--jel-border);
+    border-radius: 10px;
+    background: var(--jel-white);
+  }
+
+  .jel-cart__image img,
+  .jel-cart__image svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .jel-cart__title {
+    font-size: 1.15rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .jel-cart__title a {
+    color: var(--jel-ink);
+    text-decoration: none;
+  }
+
+  .jel-cart__title a:hover {
+    color: var(--jel-accent);
+  }
+
+  .jel-cart__license,
+  .jel-cart__quantity {
+    font-size: 0.95rem;
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-cart__remove {
+    display: inline-block;
+    margin-top: var(--jel-space-xs);
+    font-size: 0.9rem;
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-cart__price {
+    font-weight: 700;
+    color: var(--jel-accent);
+    white-space: nowrap;
+  }
+
+  /* Sammanfattning */
+  .jel-cart__summary h2 {
+    font-size: 1.4rem;
+  }
+
+  .jel-cart__totals {
+    margin: 0 0 var(--jel-space-xs);
+  }
+
+  .jel-cart__totals div {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 0.4rem;
+  }
+
+  .jel-cart__totals dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .jel-cart__total {
+    border-top: 2px solid var(--jel-ink);
+    margin-top: var(--jel-space-xs);
+    font-size: 1.2rem;
+  }
+
+  .jel-cart__tax {
+    font-size: 0.85rem;
+    color: var(--jel-ink-soft);
+    margin-bottom: var(--jel-space-s);
+  }
+
+  .jel-cart__consent {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: var(--jel-space-s);
+    margin-bottom: var(--jel-space-s);
+    background: var(--jel-paper);
+    border: 2px solid var(--jel-ink);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .jel-cart__consent input {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+    accent-color: var(--jel-accent);
+  }
+
+  .jel-cart__checkout {
+    width: 100%;
+    font-size: 1.1rem;
+  }
+
+  .jel-cart__continue {
+    display: block;
+    margin-top: var(--jel-space-s);
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  .jel-cart__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--jel-space-s);
+    max-width: 30rem;
+  }
+
+  @media (max-width: 500px) {
+    .jel-cart__item {
+      grid-template-columns: 4.5rem 1fr;
+    }
+
+    .jel-cart__price {
+      grid-column: 2;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Varukorg",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "consent_text",
+      "label": "Text för samtycke",
+      "default": "Jag godkänner att leveransen av det digitala innehållet påbörjas direkt och förstår att min ångerrätt därmed upphör."
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Varukorg"
+    }
+  ]
+}
+{% endschema %}
