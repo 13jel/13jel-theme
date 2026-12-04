@@ -1,0 +1,337 @@
+{%- assign current = product.selected_or_first_available_variant -%}
+
+<div class="jel-product">
+  {%- comment -%} Vänster: bilder {%- endcomment -%}
+  <div class="jel-product__media">
+    <div class="jel-card jel-product__main-image">
+      {% if product.featured_image %}
+        {{
+          product.featured_image
+          | image_url: width: 1200
+          | image_tag:
+            alt: product.title,
+            loading: 'eager',
+            widths: '600, 900, 1200',
+            sizes: '(min-width: 900px) 50vw, 100vw'
+        }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag: 'jel-placeholder' }}
+      {% endif %}
+    </div>
+
+    {% if product.images.size > 1 %}
+      <ul class="jel-product__thumbs">
+        {% for image in product.images offset: 1 %}
+          <li class="jel-card">
+            {{ image | image_url: width: 600 | image_tag: alt: product.title, loading: 'lazy' }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  {%- comment -%} Höger: info och licenser {%- endcomment -%}
+  <div class="jel-product__info">
+    {% if product.type != blank %}
+      <p class="jel-product__type">{{ product.type }}</p>
+    {% endif %}
+
+    <h1>{{ product.title }}</h1>
+
+    {% if product.description != blank %}
+      <div class="jel-product__description">{{ product.description }}</div>
+    {% endif %}
+
+    {% form 'product', product, class: 'jel-license-form' %}
+      {% if product.has_only_default_variant %}
+        <input type="hidden" name="id" value="{{ current.id }}">
+        <p class="jel-license__price">{{ current.price | money }}</p>
+      {% else %}
+        <fieldset class="jel-licenses">
+          <legend>Välj licens</legend>
+
+          {% for variant in product.variants %}
+            {%- liquid
+              case variant.option1
+                when 'Personlig'
+                  assign license_text = section.settings.text_personal
+                when 'Kommersiell'
+                  assign license_text = section.settings.text_commercial
+                when 'Utökad'
+                  assign license_text = section.settings.text_extended
+                else
+                  assign license_text = ''
+              endcase
+            -%}
+
+            <label class="jel-license{% unless variant.available %} is-disabled{% endunless %}">
+              <input
+                type="radio"
+                name="id"
+                value="{{ variant.id }}"
+                {% if variant.id == current.id %}checked{% endif %}
+                {% unless variant.available %}disabled{% endunless %}
+              >
+              <span class="jel-license__body">
+                <span class="jel-license__top">
+                  <span class="jel-license__name">{{ variant.title }}</span>
+                  <span class="jel-license__price">{{ variant.price | money }}</span>
+                </span>
+                {% if license_text != blank %}
+                  <span class="jel-license__text">{{ license_text }}</span>
+                {% endif %}
+              </span>
+            </label>
+          {% endfor %}
+        </fieldset>
+      {% endif %}
+
+      <input type="hidden" name="quantity" value="1">
+
+      <button type="submit" class="jel-button jel-product__add">
+        Lägg i varukorgen
+      </button>
+
+      {{ form | payment_button }}
+
+      {% if section.settings.delivery_info != blank %}
+        <p class="jel-product__delivery">{{ section.settings.delivery_info }}</p>
+      {% endif %}
+    {% endform %}
+
+    {% if product.tags.size > 0 %}
+      <ul class="jel-product__tags">
+        {% for tag in product.tags %}
+          <li>
+            <a href="{{ routes.all_products_collection_url }}/{{ tag | handleize }}">{{ tag }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .jel-product {
+    display: grid;
+    gap: var(--jel-space-l);
+    padding-block: var(--jel-space-l);
+  }
+
+  @media (min-width: 900px) {
+    .jel-product {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+
+    .jel-product__info {
+      position: sticky;
+      top: var(--jel-space-m);
+    }
+  }
+
+  /* Bilder */
+  .jel-product__main-image {
+    padding: 0;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    background: var(--jel-white);
+  }
+
+  .jel-product__main-image img,
+  .jel-product__main-image svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .jel-product__thumbs {
+    list-style: none;
+    padding: 0;
+    margin: var(--jel-space-m) 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--jel-space-s);
+  }
+
+  .jel-product__thumbs li {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* Info */
+  .jel-product__type {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--jel-accent);
+    margin-bottom: var(--jel-space-xs);
+  }
+
+  .jel-product__description {
+    color: var(--jel-ink-soft);
+    margin-bottom: var(--jel-space-m);
+  }
+
+  /* Licenskort */
+  .jel-licenses {
+    border: 0;
+    padding: 0;
+    margin: 0 0 var(--jel-space-m);
+    display: grid;
+    gap: var(--jel-space-s);
+  }
+
+  .jel-licenses legend {
+    font-family: var(--jel-font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: var(--jel-space-s);
+  }
+
+  .jel-license {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .jel-license input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .jel-license__body {
+    display: block;
+    padding: var(--jel-space-s);
+    background: var(--jel-paper);
+    border: var(--jel-border);
+    border-radius: var(--jel-radius);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+  }
+
+  .jel-license:hover .jel-license__body {
+    background: var(--jel-paper-dark);
+  }
+
+  .jel-license input:checked + .jel-license__body {
+    background: var(--jel-paper-dark);
+    border-color: var(--jel-accent);
+    box-shadow: var(--jel-shadow);
+    transform: translate(-2px, -2px);
+  }
+
+  .jel-license input:focus-visible + .jel-license__body {
+    outline: 3px solid var(--jel-green);
+    outline-offset: 3px;
+  }
+
+  .jel-license.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .jel-license__top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--jel-space-s);
+    font-weight: 700;
+  }
+
+  .jel-license__price {
+    color: var(--jel-accent);
+    font-weight: 700;
+  }
+
+  .jel-license__text {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.95rem;
+    color: var(--jel-ink-soft);
+  }
+
+  /* Knappar */
+  .jel-product__add {
+    width: 100%;
+    font-size: 1.1rem;
+    margin-bottom: var(--jel-space-s);
+  }
+
+  .jel-product__delivery {
+    margin-top: var(--jel-space-s);
+    font-size: 0.9rem;
+    color: var(--jel-ink-soft);
+  }
+
+  /* Taggar */
+  .jel-product__tags {
+    list-style: none;
+    padding: 0;
+    margin: var(--jel-space-m) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--jel-space-xs);
+  }
+
+  .jel-product__tags a {
+    display: inline-block;
+    padding: 0.2rem 0.75rem;
+    border: 2px solid var(--jel-ink);
+    border-radius: 999px;
+    color: var(--jel-ink);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .jel-product__tags a:hover {
+    background: var(--jel-ink);
+    color: var(--jel-paper);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Produkt",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Licensbeskrivningar"
+    },
+    {
+      "type": "textarea",
+      "id": "text_personal",
+      "label": "Personlig",
+      "default": "För privat bruk – hemmaprojekt, presenter, egna utskrifter. Ej för försäljning."
+    },
+    {
+      "type": "textarea",
+      "id": "text_commercial",
+      "label": "Kommersiell",
+      "default": "För produkter du säljer, upp till 500 exemplar per mönster."
+    },
+    {
+      "type": "textarea",
+      "id": "text_extended",
+      "label": "Utökad",
+      "default": "Obegränsad upplaga, inklusive print-on-demand och tryck på beställning."
+    },
+    {
+      "type": "header",
+      "content": "Leverans"
+    },
+    {
+      "type": "text",
+      "id": "delivery_info",
+      "label": "Leveransinfo under knappen",
+      "default": "Digital nedladdning direkt efter köp · Sömlös PNG i hög upplösning"
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Produkt"
+    }
+  ]
+}
+{% endschema %}
