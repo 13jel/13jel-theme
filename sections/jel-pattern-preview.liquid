@@ -1,0 +1,222 @@
+{%- if product.featured_image -%}
+  <jel-pattern-preview class="jel-preview">
+    <div class="jel-preview__header">
+      <h2>{{ section.settings.heading }}</h2>
+      {% if section.settings.text != blank %}
+        <p>{{ section.settings.text }}</p>
+      {% endif %}
+    </div>
+
+    <div class="jel-preview__controls">
+      <div class="jel-preview__surfaces" role="group" aria-label="Välj yta">
+        <button type="button" data-surface="flat" aria-pressed="true">Platt</button>
+        <button type="button" data-surface="pillow" aria-pressed="false">Kudde</button>
+        <button type="button" data-surface="wallpaper" aria-pressed="false">Tapet</button>
+        <button type="button" data-surface="phone" aria-pressed="false">Mobilskal</button>
+      </div>
+
+      <label class="jel-preview__scale">
+        <span>Skala: <output data-scale-output>{{ section.settings.default_tile }} px</output></span>
+        <input
+          type="range"
+          min="60"
+          max="400"
+          step="10"
+          value="{{ section.settings.default_tile }}"
+          data-scale-input
+        >
+      </label>
+    </div>
+
+    <div class="jel-preview__stage-wrap">
+      <div
+        class="jel-preview__stage"
+        data-surface="flat"
+        data-stage
+        style="--pattern: url('{{ product.featured_image | image_url: width: 1000 }}'); --tile-size: {{ section.settings.default_tile }}px;"
+        role="img"
+        aria-label="Förhandsvisning av mönstret {{ product.title | escape }}"
+      ></div>
+    </div>
+  </jel-pattern-preview>
+
+  <script src="{{ 'jel-pattern-preview.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .jel-preview {
+    display: block;
+    padding-block: var(--jel-space-l);
+    border-top: var(--jel-border);
+  }
+
+  .jel-preview__header {
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-preview__header p {
+    color: var(--jel-ink-soft);
+  }
+
+  /* Kontroller */
+  .jel-preview__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--jel-space-m);
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-preview__surfaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--jel-space-xs);
+  }
+
+  .jel-preview__surfaces button {
+    font: inherit;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    background: var(--jel-paper);
+    color: var(--jel-ink);
+    border: var(--jel-border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .jel-preview__surfaces button:hover {
+    background: var(--jel-paper-dark);
+  }
+
+  .jel-preview__surfaces button[aria-pressed='true'] {
+    background: var(--jel-ink);
+    color: var(--jel-paper);
+  }
+
+  .jel-preview__surfaces button:focus-visible,
+  .jel-preview__scale input:focus-visible {
+    outline: 3px solid var(--jel-green);
+    outline-offset: 3px;
+  }
+
+  .jel-preview__scale {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 14rem;
+    font-weight: 700;
+  }
+
+  .jel-preview__scale input {
+    accent-color: var(--jel-accent);
+    width: 100%;
+  }
+
+  /* Scen */
+  .jel-preview__stage-wrap {
+    display: grid;
+    place-items: center;
+    padding: var(--jel-space-m);
+    background: var(--jel-paper-dark);
+    border: var(--jel-border);
+    border-radius: var(--jel-radius);
+    box-shadow: var(--jel-shadow);
+  }
+
+  .jel-preview__stage {
+    position: relative;
+    width: 100%;
+    background-image: var(--pattern);
+    background-size: var(--tile-size);
+    background-repeat: repeat;
+    border: var(--jel-border);
+    overflow: hidden;
+    transition: border-radius 0.25s ease, width 0.25s ease;
+  }
+
+  /* Ytor */
+  .jel-preview__stage[data-surface='flat'] {
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+  }
+
+  .jel-preview__stage[data-surface='pillow'] {
+    width: min(100%, 26rem);
+    aspect-ratio: 1 / 1;
+    border-radius: 28%;
+    box-shadow:
+      inset 0 0 40px rgba(43, 36, 32, 0.35),
+      inset 0 0 0 6px rgba(255, 250, 242, 0.15);
+  }
+
+  .jel-preview__stage[data-surface='wallpaper'] {
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+  }
+
+  .jel-preview__stage[data-surface='wallpaper']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 22%;
+    background: #b98a5e;
+    border-top: 6px solid var(--jel-white);
+  }
+
+  .jel-preview__stage[data-surface='phone'] {
+    width: min(100%, 15rem);
+    aspect-ratio: 9 / 19;
+    border-width: 10px;
+    border-radius: 2.25rem;
+  }
+
+  .jel-preview__stage[data-surface='phone']::before {
+    content: '';
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    background: var(--jel-ink);
+    border-radius: 1rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Förhandsvisning",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Se mönstret i användning"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Välj yta och dra i reglaget för att ändra storleken på mönsterrutan."
+    },
+    {
+      "type": "range",
+      "id": "default_tile",
+      "label": "Startstorlek på mönsterrutan",
+      "min": 60,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 160
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Förhandsvisning"
+    }
+  ]
+}
+{% endschema %}

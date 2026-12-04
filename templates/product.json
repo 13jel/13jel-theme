@@ -4,6 +4,10 @@
       "type": "jel-product",
       "settings": {}
     },
+    "preview": {
+      "type": "jel-pattern-preview",
+      "settings": {}
+    },
     "more": {
       "type": "jel-featured-patterns",
       "settings": {
@@ -12,5 +16,5 @@
       }
     }
   },
-  "order": ["main", "more"]
+  "order": ["main", "preview", "more"]
 }
