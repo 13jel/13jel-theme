@@ -1,0 +1,20 @@
+{%- comment -%}
+  Representativ färg för en färgfamilj.
+  Användning: {% render 'jel-family-color', family: 'grön' %}
+{%- endcomment -%}
+{%- case family -%}
+  {%- when 'svart' -%}#2B2420
+  {%- when 'vit' -%}#FFFAF2
+  {%- when 'grå' -%}#9A948E
+  {%- when 'brun' -%}#7A5236
+  {%- when 'beige' -%}#E3CFAE
+  {%- when 'röd' -%}#C8553D
+  {%- when 'orange' -%}#E08A3C
+  {%- when 'gul' -%}#E9C46A
+  {%- when 'grön' -%}#588157
+  {%- when 'turkos' -%}#4FA3A5
+  {%- when 'blå' -%}#3D6FA8
+  {%- when 'lila' -%}#7B5EA7
+  {%- when 'rosa' -%}#E09AB0
+  {%- else -%}#CCCCCC
+{%- endcase -%}

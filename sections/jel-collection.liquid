@@ -6,6 +6,13 @@
   endif
 
   assign current_sort = collection.sort_by | default: collection.default_sort_by
+
+  assign color_filter = nil
+  for filter in collection.filters
+    if filter.param_name == 'filter.p.m.custom.color_families'
+      assign color_filter = filter
+    endif
+  endfor
 -%}
 
 {% paginate collection.products by section.settings.per_page %}
@@ -21,28 +28,67 @@
     </header>
 
     <div class="jel-collection__toolbar">
-      {% if section.settings.show_tags and collection.all_tags.size > 0 %}
-        <nav class="jel-collection__tags" aria-label="Filtrera på tagg">
-          <a
-            href="{{ collection.url }}"
-            {% if current_tags == blank %}
-              class="is-active" aria-current="page"
-            {% endif %}
-          >
-            Alla
-          </a>
+      <div class="jel-collection__filters">
+        {% if section.settings.show_tags and collection.all_tags.size > 0 %}
+          <nav class="jel-collection__chips" aria-label="Filtrera på motiv">
+            <span class="jel-collection__label">Motiv</span>
+            <a
+              href="{{ collection.url }}"
+              {% if current_tags == blank %}
+                class="is-active" aria-current="page"
+              {% endif %}
+            >
+              Alla
+            </a>
 
-          {% for tag in collection.all_tags %}
-            {% if current_tags contains tag %}
-              <a href="{{ collection.url }}" class="is-active" aria-current="page">{{ tag }}</a>
-            {% else %}
-              <a href="{{ collection.url }}/{{ tag | handleize }}">{{ tag }}</a>
-            {% endif %}
-          {% endfor %}
-        </nav>
-      {% endif %}
+            {% for tag in collection.all_tags %}
+              {% if current_tags contains tag %}
+                <a href="{{ collection.url }}" class="is-active" aria-current="page">{{ tag }}</a>
+              {% else %}
+                <a href="{{ collection.url }}/{{ tag | handleize }}">{{ tag }}</a>
+              {% endif %}
+            {% endfor %}
+          </nav>
+        {% endif %}
+
+        {% if section.settings.show_colors and color_filter and current_tags == blank %}
+          <nav class="jel-collection__chips" aria-label="Filtrera på färg">
+            <span class="jel-collection__label">Färg</span>
+            <a
+              href="{{ color_filter.url_to_remove }}"
+              {% if color_filter.active_values.size == 0 %}
+                class="is-active" aria-current="true"
+              {% endif %}
+            >
+              Alla
+            </a>
+
+            {% for value in color_filter.values %}
+              {% if value.count > 0 or value.active %}
+                <a
+                  href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}"
+                  {% if value.active %}
+                    class="is-active" aria-current="true"
+                  {% endif %}
+                >
+                  <span class="jel-dot" style="background: {% render 'jel-family-color', family: value.value %};"></span>
+                  {{ value.label | capitalize }}
+                  <span class="jel-collection__chip-count">{{ value.count }}</span>
+                </a>
+              {% endif %}
+            {% endfor %}
+          </nav>
+        {% endif %}
+      </div>
 
       <form class="jel-collection__sort" method="get">
+        {%- comment -%} Behåll aktiva filter när sorteringen ändras {%- endcomment -%}
+        {% for filter in collection.filters %}
+          {% for value in filter.active_values %}
+            <input type="hidden" name="{{ value.param_name }}" value="{{ value.value | escape }}">
+          {% endfor %}
+        {% endfor %}
+
         <label for="SortBy-{{ section.id }}">Sortera</label>
         <select id="SortBy-{{ section.id }}" name="sort_by" onchange="this.form.submit()">
           {% for option in collection.sort_options %}
@@ -79,10 +125,7 @@
       </form>
     </div>
 
-    <p class="jel-collection__count">
-      {{ collection.products_count }}
-      {% if collection.products_count == 1 %}mönster{% else %}mönster{% endif %}
-    </p>
+    <p class="jel-collection__count">{{ collection.products_count }} mönster</p>
 
     {% if collection.products.size > 0 %}
       <ul class="jel-grid">
@@ -139,7 +182,7 @@
   .jel-collection__toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: var(--jel-space-s);
     padding-block: var(--jel-space-s);
@@ -148,14 +191,32 @@
     margin-bottom: var(--jel-space-s);
   }
 
-  .jel-collection__tags {
+  .jel-collection__filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--jel-space-s);
+  }
+
+  .jel-collection__chips {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--jel-space-xs);
   }
 
-  .jel-collection__tags a {
-    display: inline-block;
+  .jel-collection__label {
+    min-width: 3.5rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-collection__chips a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     padding: 0.3rem 0.85rem;
     border: 2px solid var(--jel-ink);
     border-radius: 999px;
@@ -165,14 +226,24 @@
     text-decoration: none;
   }
 
-  .jel-collection__tags a:hover {
+  .jel-collection__chips a:hover {
     background: var(--jel-paper-dark);
     color: var(--jel-ink);
   }
 
-  .jel-collection__tags a.is-active {
+  .jel-collection__chips a.is-active {
     background: var(--jel-ink);
     color: var(--jel-paper);
+  }
+
+  .jel-collection__chips a.is-active .jel-dot {
+    border-color: var(--jel-paper);
+  }
+
+  .jel-collection__chip-count {
+    font-size: 0.75rem;
+    font-weight: 400;
+    opacity: 0.7;
   }
 
   .jel-collection__sort {
@@ -254,12 +325,18 @@
       "type": "text",
       "id": "all_text",
       "label": "Text för Alla mönster",
-      "default": "Handritade sömlösa mönster att ladda ner. Filtrera på motiv eller sortera efter det du letar efter."
+      "default": "Handritade sömlösa mönster att ladda ner. Filtrera på motiv eller färg, eller sortera efter det du letar efter."
     },
     {
       "type": "checkbox",
       "id": "show_tags",
-      "label": "Visa taggfilter",
+      "label": "Visa motivfilter (taggar)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_colors",
+      "label": "Visa färgfilter",
       "default": true
     },
     {

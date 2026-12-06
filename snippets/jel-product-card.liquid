@@ -7,6 +7,8 @@
 {% endcomment %}
 
 {%- if product != blank -%}
+  {%- assign palette = product.metafields.custom.palette.value -%}
+
   <a href="{{ product.url }}" class="jel-product-card">
     <div class="jel-product-card__image">
       {% if product.featured_image %}
@@ -30,6 +32,14 @@
         {% if product.price_varies %}Från {% endif %}
         {{- product.price_min | money -}}
       </p>
+
+      {% if palette != blank %}
+        <span class="jel-swatches" aria-label="Färger i mönstret">
+          {% for color in palette limit: 5 %}
+            <span class="jel-swatches__color" style="background: {{ color }};" title="{{ color }}"></span>
+          {% endfor %}
+        </span>
+      {% endif %}
     </div>
   </a>
 {%- else -%}

@@ -1,0 +1,179 @@
+{%- assign palette = product.metafields.custom.palette.value -%}
+{%- assign families = product.metafields.custom.color_families.value -%}
+
+{%- if palette != blank -%}
+  <div class="jel-palette" id="Palette-{{ section.id }}">
+    <div class="jel-palette__header">
+      <h2>{{ section.settings.heading }}</h2>
+      {% if section.settings.text != blank %}
+        <p>{{ section.settings.text }}</p>
+      {% endif %}
+    </div>
+
+    <ul class="jel-palette__colors">
+      {% for color in palette %}
+        {%- assign hex = color | upcase -%}
+        <li>
+          <button type="button" class="jel-palette__color" data-copy="{{ hex }}" aria-label="Kopiera färgkoden {{ hex }}">
+            <span class="jel-palette__chip" style="background: {{ hex }};"></span>
+            <span class="jel-palette__hex">{{ hex }}</span>
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if families != blank %}
+      <div class="jel-palette__families">
+        <span>Hitta fler mönster i:</span>
+        {% for family in families %}
+          <a href="{{ routes.all_products_collection_url }}?filter.p.m.custom.color_families={{ family | url_encode }}">
+            <span class="jel-dot" style="background: {% render 'jel-family-color', family: family %};"></span>
+            {{ family | capitalize }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <p class="jel-palette__status" role="status" aria-live="polite" data-copy-status></p>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById('Palette-{{ section.id }}');
+      if (!root) return;
+      const status = root.querySelector('[data-copy-status]');
+
+      root.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const hex = button.dataset.copy;
+          try {
+            await navigator.clipboard.writeText(hex);
+            status.textContent = `${hex} kopierad!`;
+          } catch {
+            status.textContent = `Färgkoden är ${hex}`;
+          }
+        });
+      });
+    })();
+  </script>
+{%- endif -%}
+
+{% stylesheet %}
+  .jel-palette {
+    padding-block: var(--jel-space-l);
+    border-top: var(--jel-border);
+  }
+
+  .jel-palette__header {
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-palette__header p {
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-palette__colors {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--jel-space-m);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--jel-space-s);
+  }
+
+  .jel-palette__color {
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    background: var(--jel-paper);
+    border: var(--jel-border);
+    border-radius: var(--jel-radius);
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+  }
+
+  .jel-palette__color:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--jel-shadow);
+  }
+
+  .jel-palette__color:focus-visible {
+    outline: 3px solid var(--jel-green);
+    outline-offset: 3px;
+  }
+
+  .jel-palette__chip {
+    display: block;
+    aspect-ratio: 3 / 2;
+    border-bottom: var(--jel-border);
+  }
+
+  .jel-palette__hex {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    color: var(--jel-ink);
+  }
+
+  .jel-palette__families {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--jel-space-xs);
+    font-weight: 700;
+  }
+
+  .jel-palette__families a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.85rem;
+    border: 2px solid var(--jel-ink);
+    border-radius: 999px;
+    color: var(--jel-ink);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .jel-palette__families a:hover {
+    background: var(--jel-paper-dark);
+  }
+
+  .jel-palette__status {
+    min-height: 1.5em;
+    margin-top: var(--jel-space-s);
+    font-weight: 700;
+    color: var(--jel-green);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Färgpalett",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Färgpalett"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Klicka på en färg för att kopiera färgkoden – perfekt när du ska matcha mönstret med annat."
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Färgpalett"
+    }
+  ]
+}
+{% endschema %}
