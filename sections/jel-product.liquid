@@ -2,7 +2,7 @@
 
 <div class="jel-product">
   {%- comment -%} Vänster: bilder {%- endcomment -%}
-  <div class="jel-product__media">
+  <div class="jel-product__media" id="ProductMedia-{{ section.id }}">
     <div class="jel-card jel-product__main-image">
       {% if product.featured_image %}
         {{
@@ -12,7 +12,8 @@
             alt: product.title,
             loading: 'eager',
             widths: '600, 900, 1200',
-            sizes: '(min-width: 900px) 50vw, 100vw'
+            sizes: '(min-width: 900px) 50vw, 100vw',
+            data-main-image: true
         }}
       {% else %}
         {{ 'product-1' | placeholder_svg_tag: 'jel-placeholder' }}
@@ -20,10 +21,19 @@
     </div>
 
     {% if product.images.size > 1 %}
-      <ul class="jel-product__thumbs">
-        {% for image in product.images offset: 1 %}
-          <li class="jel-card">
-            {{ image | image_url: width: 600 | image_tag: alt: product.title, loading: 'lazy' }}
+      <ul class="jel-product__thumbs" aria-label="Produktbilder">
+        {% for image in product.images %}
+          <li>
+            <button
+              type="button"
+              class="jel-product__thumb"
+              data-src="{{ image | image_url: width: 1200 }}"
+              data-srcset="{{ image | image_url: width: 600 }} 600w, {{ image | image_url: width: 900 }} 900w, {{ image | image_url: width: 1200 }} 1200w"
+              aria-label="Visa bild {{ forloop.index }}"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+            >
+              {{ image | image_url: width: 200 | image_tag: alt: '', loading: 'lazy' }}
+            </button>
           </li>
         {% endfor %}
       </ul>
@@ -84,6 +94,49 @@
             </label>
           {% endfor %}
         </fieldset>
+
+        <details class="jel-license-help">
+          <summary>Vilken licens ska jag välja?</summary>
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Personlig</th>
+                <th>Kommersiell</th>
+                <th>Utökad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Privat bruk</th>
+                <td>✓</td>
+                <td>✓</td>
+                <td>✓</td>
+              </tr>
+              <tr>
+                <th>Sälja produkter</th>
+                <td>–</td>
+                <td>✓</td>
+                <td>✓</td>
+              </tr>
+              <tr>
+                <th>Max upplaga</th>
+                <td>–</td>
+                <td>500 st</td>
+                <td>Obegränsad</td>
+              </tr>
+              <tr>
+                <th>Print-on-demand</th>
+                <td>–</td>
+                <td>–</td>
+                <td>✓</td>
+              </tr>
+            </tbody>
+          </table>
+          <a href="{{ section.settings.license_page_link | default: '/pages/licenser' }}">
+            Läs mer om licenserna →
+          </a>
+        </details>
       {% endif %}
 
       <input type="hidden" name="quantity" value="1">
@@ -108,6 +161,26 @@
     {% endif %}
   </div>
 </div>
+
+{% if product.images.size > 1 %}
+  <script>
+    (() => {
+      const media = document.getElementById('ProductMedia-{{ section.id }}');
+      if (!media) return;
+
+      const mainImage = media.querySelector('[data-main-image]');
+      const thumbs = media.querySelectorAll('.jel-product__thumb');
+
+      thumbs.forEach((thumb) => {
+        thumb.addEventListener('click', () => {
+          mainImage.srcset = thumb.dataset.srcset;
+          mainImage.src = thumb.dataset.src;
+          thumbs.forEach((t) => t.setAttribute('aria-pressed', String(t === thumb)));
+        });
+      });
+    })();
+  </script>
+{% endif %}
 
 {% stylesheet %}
   .jel-product {
@@ -146,15 +219,45 @@
   .jel-product__thumbs {
     list-style: none;
     padding: 0;
-    margin: var(--jel-space-m) 0 0;
+    margin: var(--jel-space-s) 0 0;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--jel-space-s);
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--jel-space-xs);
   }
 
-  .jel-product__thumbs li {
+  .jel-product__thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
     padding: 0;
     overflow: hidden;
+    background: var(--jel-white);
+    border: var(--jel-border);
+    border-radius: 10px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .jel-product__thumb:hover {
+    opacity: 1;
+  }
+
+  .jel-product__thumb[aria-pressed='true'] {
+    opacity: 1;
+    border-color: var(--jel-accent);
+    box-shadow: 3px 3px 0 var(--jel-ink);
+  }
+
+  .jel-product__thumb:focus-visible {
+    outline: 3px solid var(--jel-green);
+    outline-offset: 2px;
+  }
+
+  .jel-product__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   /* Info */
@@ -176,7 +279,7 @@
   .jel-licenses {
     border: 0;
     padding: 0;
-    margin: 0 0 var(--jel-space-m);
+    margin: 0 0 var(--jel-space-s);
     display: grid;
     gap: var(--jel-space-s);
   }
@@ -249,6 +352,52 @@
     color: var(--jel-ink-soft);
   }
 
+  /* Licenshjälp */
+  .jel-license-help {
+    margin-bottom: var(--jel-space-m);
+    border: 2px solid var(--jel-ink);
+    border-radius: var(--jel-radius);
+    background: var(--jel-white);
+  }
+
+  .jel-license-help summary {
+    padding: 0.6rem var(--jel-space-s);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .jel-license-help[open] summary {
+    border-bottom: 2px solid var(--jel-ink);
+  }
+
+  .jel-license-help table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .jel-license-help th,
+  .jel-license-help td {
+    padding: 0.45rem 0.6rem;
+    text-align: center;
+    border-bottom: 1px solid var(--jel-paper-dark);
+  }
+
+  .jel-license-help tbody th {
+    text-align: left;
+    font-weight: 700;
+  }
+
+  .jel-license-help thead th {
+    background: var(--jel-paper-dark);
+  }
+
+  .jel-license-help a {
+    display: inline-block;
+    padding: 0.6rem var(--jel-space-s);
+    font-weight: 700;
+  }
+
   /* Knappar */
   .jel-product__add {
     width: 100%;
@@ -314,6 +463,11 @@
       "id": "text_extended",
       "label": "Utökad",
       "default": "Obegränsad upplaga, inklusive print-on-demand och tryck på beställning."
+    },
+    {
+      "type": "url",
+      "id": "license_page_link",
+      "label": "Länk till licenssidan"
     },
     {
       "type": "header",
