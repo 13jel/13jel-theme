@@ -1,160 +1,143 @@
-<h1 align="center" style="position: relative;">
-  <br>
-    <img src="./assets/shoppy-x-ray.svg" alt="logo" width="200">
-  <br>
-  Shopify Skeleton Theme
-</h1>
+# 13jel – butik för handritade sömlösa mönster
 
-A minimal, carefully structured Shopify theme designed to help you quickly get started. Designed with modularity, maintainability, and Shopify's best practices in mind.
+Inlämningsuppgift i e-handel, FSU25D, Medieinstitutet.
+Julia Lindström · december 2026
 
-<p align="center">
-  <a href="./LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License"></a>
-  <a href="./actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Shopify/skeleton-theme/actions/workflows/ci.yml/badge.svg"></a>
-</p>
+13jel är en Shopify-butik som säljer mina egna digitala mönster, ritade i Procreate. Varje mönster säljs med tre licenser – **Personlig**, **Kommersiell** och **Utökad** – och levereras digitalt direkt efter köp.
 
-## Getting started
+Projektet består av två delar:
 
-### Prerequisites
+| Del | Repo | Beskrivning |
+|---|---|---|
+| **Tema** | `13jel-theme` (det här repot) | Eget Shopify-tema byggt från grunden på Skeleton |
+| **App** | [`13jel-studio`](https://github.com/13jel/13jel-studio) | Node/Express-app med digital leverans, färgpalettmotor, batch-verktyg och loggning |
 
-Before starting, ensure you have the latest Shopify CLI installed:
+## Länkar
 
-- [Shopify CLI](https://shopify.dev/docs/api/shopify-cli) – helps you download, upload, preview themes, and streamline your workflows
+| | |
+|---|---|
+| Butik | https://13jel.myshopify.com (lösenord: `loldow`) |
+| App – batch | https://13jel-studio.vercel.app/batch |
+| App – logg | https://13jel-studio.vercel.app/logs |
+| Inloggning app | Skickas separat i inlämningen |
 
-If you use VS Code:
+## Kravuppfyllnad
 
-- [Shopify Liquid VS Code Extension](https://shopify.dev/docs/storefronts/themes/tools/shopify-liquid-vscode) – provides syntax highlighting, linting, inline documentation, and auto-completion specifically designed for Liquid templates
+### Betyg G
 
-### Clone
+| Krav | Uppfyllt genom |
+|---|---|
+| Val av e-handelsplattform | Shopify |
+| Produkter administreras i plattformens admin | 12 mönster med licensvarianter, SKU:er, taggar, automatiska och manuella kollektioner och metafält – allt i Shopify admin |
+| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, mönsterförhandsvisning och färgpalett. Allt redigerbart i temaeditorn |
+| Google Analytics via Google Tag Manager | GTM i `theme.liquid` med Consent Mode v2, e-handelshändelser via `dataLayer` och köp via Custom Pixel i kassan. Se [Analys](#analys) |
+| Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Plus färgpalett som räknas fram ur mönsterbilden |
+| Deployat | Temat är publicerat i butiken, appen ligger på Vercel och deployas automatiskt vid push till `main` |
 
-Clone this repository using Git or Shopify CLI:
+### Betyg VG
 
-```bash
-git clone git@github.com:Shopify/skeleton-theme.git
-# or
-shopify theme init
+| Krav | Uppfyllt genom |
+|---|---|
+| Loggning av allt funktionaliteten gör, kontrollerbar på egen URL | `/logs` i appen: varje webhook, licens, leverans, mejl, nedladdning och batchändring loggas med tid, källa, status, mål, meddelande samt **före- och eftervärden**. Filter, sök, sidnumrering och gruppering per batch |
+| Batch-funktionalitet där administratören väljer vilka delar som justeras och hur | `/batch` i appen: välj mönster (filter, välj alla), välj åtgärd och hur den ska köras, **förhandsgranska före/efter**, bekräfta. Åtgärder: ändra pris per licenstyp (procent/kronor/fast pris, avrundning), taggar, kollektioner (lägg till/ta bort/flytta), status och färgpalett |
+
+## Köpflödet
+
+```mermaid
+flowchart LR
+  A[Besökare] --> B[Kollektion<br>färg- och motivfilter]
+  B --> C[Produktsida<br>licenskort + förhandsvisning]
+  C --> D[Varukorg<br>samtycke digital leverans]
+  D --> E[Shopify-kassa]
+  E -->|orders/paid| F[13jel Studio]
+  F --> G[Licensnycklar<br>Supabase]
+  G --> H[Metafält + tagg<br>på ordern]
+  H --> I[Order levererad]
+  I --> J[Mejl till kund]
+  J --> K[/download/nyckel<br>max 5 ggr, 30 dagar]
 ```
 
-### Preview
+## Temat
 
-Preview this theme using Shopify CLI:
+Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inget krockar med Skeleton.
+
+### Sektioner
+
+| Fil | Används på | Innehåll |
+|---|---|---|
+| `header.liquid` | Alla sidor | Fast i toppen vid scroll, logga, meny, konto, varukorg med antal och mobilmeny utan JS (`<details>`) |
+| `footer.liquid` | Alla sidor | Slogan, meny, betalikoner |
+| `jel-hero.liquid` | Startsida | Eget mönster tilat som bakgrund, med justerbar rutstorlek i editorn |
+| `jel-featured-patterns.liquid` | Startsida, produktsida | Rutnät med valfri kollektion |
+| `jel-collection.liquid` | Kollektioner | Motivfilter (taggar), **färgfilter** (Search & Discovery-filter på metafält), sortering på svenska och sidnumrering |
+| `jel-product.liquid` | Produkt | Licenser som klickbara kort (radioknappar, ingen JS), licenstexter redigerbara i editorn |
+| `jel-palette.liquid` | Produkt | Mönstrets färgpalett från metafält – klicka för att kopiera hex-kod |
+| `jel-pattern-preview.liquid` | Produkt | Mönstret på olika ytor (platt, kudde, tapet, mobilskal) med skalreglage – custom element i `assets/jel-pattern-preview.js` |
+| `jel-cart.liquid` | Varukorg | Licens per rad, sammanfattning och obligatoriskt **samtycke till digital leverans** som sparas som orderattribut |
+
+### Snippets och assets
+
+| Fil | Innehåll |
+|---|---|
+| `snippets/jel-product-card.liquid` | Återanvänt produktkort med färgrutor |
+| `snippets/jel-family-color.liquid` | Representativ färg per färgfamilj |
+| `snippets/jel-gtm-head.liquid` | GTM + Consent Mode v2 |
+| `snippets/jel-datalayer.liquid` | E-handelsdata till `dataLayer` |
+| `assets/13jel.css` | Designvariabler, typografi, knappar, kort och rutnät |
+| `assets/jel-analytics.js` | Samtycke och klickhändelser |
+
+### Metafält
+
+| Metafält | Typ | Sätts av | Används till |
+|---|---|---|---|
+| `product.custom.palette` | Lista med färger | Appens batch-verktyg | Färgrutor på kort och produktsida |
+| `product.custom.dominant_color` | Färg | Appens batch-verktyg | – |
+| `product.custom.color_families` | Lista med text | Appens batch-verktyg | Färgfilter på kollektionssidan |
+| `order.custom.licenses` | JSON | Appens webhook | Licensnycklar och nedladdningslänkar på ordern i admin |
+
+## Analys
+
+GA4 är implementerat via GTM. Ingen spårning sker innan besökaren har godkänt cookies i Shopifys cookiebanner (Consent Mode v2, standardvärde `denied`).
+
+| Händelse | Var | Hur |
+|---|---|---|
+| `view_item_list` | Kollektion | `jel-datalayer.liquid` |
+| `view_item` | Produkt | `jel-datalayer.liquid` |
+| `add_to_cart` | Produkt | `jel-analytics.js` – väntar på GTM innan formuläret skickas |
+| `view_cart` | Varukorg | `jel-datalayer.liquid` |
+| `begin_checkout` | Varukorg | `jel-analytics.js` |
+| `purchase` | Kassa | Custom Pixel (`analytics/custom-pixel.js`) som laddar samma GTM-container |
+
+**GTM-konfiguration:** Google-tagg (utlöses vid initiering, utom i pixeln) och en GA4-händelsetagg för alla e-handelshändelser, med e-handelsdata från datalagret.
+
+## Köra lokalt
+
+Kräver [Shopify CLI](https://shopify.dev/docs/api/shopify-cli).
 
 ```bash
-shopify theme dev
+git clone https://github.com/[användarnamn]/13jel-theme.git
+cd 13jel-theme
+shopify theme dev --store 13jel --theme-editor-sync
 ```
 
-## Theme architecture
+Öppna http://127.0.0.1:9292
+
+## Deploy
 
 ```bash
-.
-├── assets          # Stores static assets (CSS, JS, images, fonts, etc.)
-├── blocks          # Reusable, nestable, customizable UI components
-├── config          # Global theme settings and customization options
-├── layout          # Top-level wrappers for pages (layout templates)
-├── locales         # Translation files for theme internationalization
-├── sections        # Modular full-width page components
-├── snippets        # Reusable Liquid code or HTML fragments
-└── templates       # Templates combining sections to define page structures
+shopify theme push --live
 ```
 
-To learn more, refer to the [theme architecture documentation](https://shopify.dev/docs/storefronts/themes/architecture).
+## Skärmdumpar
 
-### Templates
+| Startsida | Kollektion med färgfilter |
+|---|---|
+| ![Startsida](docs/screenshots/startsida.png) | ![Kollektion](docs/screenshots/kollektion.png) |
 
-[Templates](https://shopify.dev/docs/storefronts/themes/architecture/templates#template-types) control what's rendered on each type of page in a theme.
+| Produktsida | Mönsterförhandsvisning |
+|---|---|
+| ![Produkt](docs/screenshots/produkt.png) | ![Förhandsvisning](docs/screenshots/forhandsvisning.png) |
 
-The Skeleton Theme scaffolds [JSON templates](https://shopify.dev/docs/storefronts/themes/architecture/templates/json-templates) to make it easy for merchants to customize their store.
-
-None of the template types are required, and not all of them are included in the Skeleton Theme. Refer to the [template types reference](https://shopify.dev/docs/storefronts/themes/architecture/templates#template-types) for a full list.
-
-### Sections
-
-[Sections](https://shopify.dev/docs/storefronts/themes/architecture/sections) are Liquid files that allow you to create reusable modules of content that can be customized by merchants. They can also include blocks which allow merchants to add, remove, and reorder content within a section.
-
-Sections are made customizable by including a `{% schema %}` in the body. For more information, refer to the [section schema documentation](https://shopify.dev/docs/storefronts/themes/architecture/sections/section-schema).
-
-### Blocks
-
-[Blocks](https://shopify.dev/docs/storefronts/themes/architecture/blocks) let developers create flexible layouts by breaking down sections into smaller, reusable pieces of Liquid. Each block has its own set of settings, and can be added, removed, and reordered within a section.
-
-Blocks are made customizable by including a `{% schema %}` in the body. For more information, refer to the [block schema documentation](https://shopify.dev/docs/storefronts/themes/architecture/blocks/theme-blocks/schema).
-
-## Schemas
-
-When developing components defined by schema settings, we recommend these guidelines to simplify your code:
-
-- **Single property settings**: For settings that correspond to a single CSS property, use CSS variables:
-
-  ```liquid
-  <div class="collection" style="--gap: {{ block.settings.gap }}px">
-    ...
-  </div>
-
-  {% stylesheet %}
-    .collection {
-      gap: var(--gap);
-    }
-  {% endstylesheet %}
-
-  {% schema %}
-  {
-    "settings": [{
-      "type": "range",
-      "label": "gap",
-      "id": "gap",
-      "min": 0,
-      "max": 100,
-      "unit": "px",
-      "default": 0,
-    }]
-  }
-  {% endschema %}
-  ```
-
-- **Multiple property settings**: For settings that control multiple CSS properties, use CSS classes:
-
-  ```liquid
-  <div class="collection {{ block.settings.layout }}">
-    ...
-  </div>
-
-  {% stylesheet %}
-    .collection--full-width {
-      /* multiple styles */
-    }
-    .collection--narrow {
-      /* multiple styles */
-    }
-  {% endstylesheet %}
-
-  {% schema %}
-  {
-    "settings": [{
-      "type": "select",
-      "id": "layout",
-      "label": "layout",
-      "values": [
-        { "value": "collection--full-width", "label": "t:options.full" },
-        { "value": "collection--narrow", "label": "t:options.narrow" }
-      ]
-    }]
-  }
-  {% endschema %}
-  ```
-
-## CSS & JavaScript
-
-For CSS and JavaScript, we recommend using the [`{% stylesheet %}`](https://shopify.dev/docs/api/liquid/tags#stylesheet) and [`{% javascript %}`](https://shopify.dev/docs/api/liquid/tags/javascript) tags. They can be included multiple times, but the code will only appear once.
-
-### `critical.css`
-
-The Skeleton Theme explicitly separates essential CSS necessary for every page into a dedicated `critical.css` file.
-
-## Contributing
-
-We're excited for your contributions to the Skeleton Theme! This repository aims to remain as lean, lightweight, and fundamental as possible, and we kindly ask your contributions to align with this intention.
-
-Visit our [CONTRIBUTING.md](./CONTRIBUTING.md) for a detailed overview of our process, guidelines, and recommendations.
-
-## License
-
-Skeleton Theme is open-sourced under the [MIT](./LICENSE.md) License.
+| Varukorg | Order i admin |
+|---|---|
+| ![Varukorg](docs/screenshots/varukorg.png) | ![Order](docs/screenshots/order-admin.png) |
