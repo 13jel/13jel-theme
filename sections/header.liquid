@@ -1,4 +1,4 @@
-<header class="jel-header full-width">
+<header class="jel-header full-width" data-jel-header>
   <div class="jel-container jel-header__inner">
     <a href="{{ routes.root_url }}" class="jel-header__logo">
       {{ shop.name }}
@@ -51,10 +51,32 @@
   </div>
 </header>
 
+<script>
+  (() => {
+    const header = document.querySelector('[data-jel-header]');
+    if (!header) return;
+    const update = () => header.classList.toggle('is-scrolled', window.scrollY > 4);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  })();
+</script>
+
 {% stylesheet %}
+  /* Sektionsomslaget är det som fastnar i toppen */
+  .shopify-section:has(> .jel-header) {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
   .jel-header {
     background: var(--jel-paper);
     border-bottom: var(--jel-border);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .jel-header.is-scrolled {
+    box-shadow: 0 6px 0 rgba(43, 36, 32, 0.12);
   }
 
   .jel-header__inner {
@@ -62,7 +84,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--jel-space-s);
-    min-height: 5rem;
+    min-height: var(--jel-header-height);
   }
 
   .jel-header__logo {

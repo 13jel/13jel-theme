@@ -27,8 +27,12 @@
   --jel-space-m: 2rem;
   --jel-space-l: 4rem;
   --jel-max-width: 1200px;
+  --jel-header-height: 5rem;
 }
 
+html {
+  scroll-padding-top: calc(var(--jel-header-height) + var(--jel-space-s));
+}
 /* ---------- Bas ---------- */
 
 body {
