@@ -4,6 +4,10 @@
     {% # Google Tag Manager + samtycke – så tidigt som möjligt %}
     {% render 'jel-gtm-head' %}
 
+    {% # Favicon %}
+    <link rel="icon" type="image/png" href="{{ 'favicon.png' | asset_url }}">
+    <link rel="apple-touch-icon" href="{{ 'favicon.png' | asset_url }}">
+
     {% # Inlined CSS Variables %}
     {% render 'css-variables' %}
 
@@ -20,6 +24,9 @@
 
     {% # Social, title, etc. %}
     {% render 'meta-tags' %}
+
+    {% # Strukturerad data för Google %}
+    {% render 'jel-structured-data' %}
 
     {{ content_for_header }}
   </head>

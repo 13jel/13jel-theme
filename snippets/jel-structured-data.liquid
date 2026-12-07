@@ -1,0 +1,65 @@
+{%- comment -%}
+  Strukturerad data (schema.org) för Google.
+  Produkt: pris per licens, tillgänglighet, bild och färger.
+  Startsida: organisation och webbplats.
+{%- endcomment -%}
+
+{%- if template.name == 'product' -%}
+  {%- assign families = product.metafields.custom.color_families.value -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": {{ product.title | json }},
+      "description": {{ product.description | strip_html | strip_newlines | truncate: 300 | json }},
+      "url": {{ request.origin | append: product.url | json }},
+      {%- if product.featured_image %}
+      "image": [{{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }}],
+      {%- endif %}
+      "brand": { "@type": "Brand", "name": {{ shop.name | json }} },
+      "category": {{ product.type | default: 'Sömlöst mönster' | json }},
+      {%- if families != blank %}
+      "color": {{ families | join: ', ' | json }},
+      {%- endif %}
+      "offers": [
+        {%- for variant in product.variants %}
+        {
+          "@type": "Offer",
+          "name": {{ variant.title | json }},
+          "sku": {{ variant.sku | json }},
+          "price": {{ variant.price | divided_by: 100.0 | json }},
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "url": {{ request.origin | append: variant.url | json }}
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{%- if template.name == 'index' -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "name": {{ shop.name | json }},
+          "url": {{ request.origin | json }},
+          "description": "Handritade sömlösa mönster att ladda ner"
+        },
+        {
+          "@type": "WebSite",
+          "name": {{ shop.name | json }},
+          "url": {{ request.origin | json }},
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {{ request.origin | append: '/search?q={search_term_string}' | json }},
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+  </script>
+{%- endif -%}
