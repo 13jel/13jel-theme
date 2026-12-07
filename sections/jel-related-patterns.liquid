@@ -1,0 +1,121 @@
+{%- comment -%}
+  Liknande mönster – poäng per kandidat:
+  2 p per gemensam tagg (motiv), 1 p per gemensam färgfamilj.
+{%- endcomment -%}
+
+{%- liquid
+  assign my_tags = product.tags | join: '|' | downcase | split: '|'
+  assign my_families = product.metafields.custom.color_families.value
+  assign scored = ''
+
+  for candidate in collections['all'].products
+    if candidate.id == product.id
+      continue
+    endif
+
+    assign score = 0
+
+    for tag in candidate.tags
+      assign tag_lower = tag | downcase
+      if my_tags contains tag_lower
+        assign score = score | plus: 2
+      endif
+    endfor
+
+    assign candidate_families = candidate.metafields.custom.color_families.value
+    for family in candidate_families
+      if my_families contains family
+        assign score = score | plus: 1
+      endif
+    endfor
+
+    if score > 0
+      comment
+        +100 gör att alla poäng får tre siffror, så att textsorteringen blir rätt (102 < 110)
+      endcomment
+      assign padded = score | plus: 100
+      assign scored = scored | append: padded | append: ':' | append: candidate.handle | append: ','
+    endif
+  endfor
+
+  assign ranked = scored | split: ',' | sort | reverse
+-%}
+
+<div class="jel-related">
+  <div class="jel-related__header">
+    <h2>{{ section.settings.heading }}</h2>
+    {% if section.settings.text != blank %}
+      <p>{{ section.settings.text }}</p>
+    {% endif %}
+  </div>
+
+  <ul class="jel-grid">
+    {% if ranked.size > 0 %}
+      {% for entry in ranked limit: section.settings.limit %}
+        {%- assign handle = entry | split: ':' | last -%}
+        <li>{% render 'jel-product-card', product: all_products[handle] %}</li>
+      {% endfor %}
+    {% else %}
+      {%- comment -%} Reserv: inga gemensamma taggar eller färger {%- endcomment -%}
+      {%- assign shown = 0 -%}
+      {% for candidate in collections['all'].products %}
+        {% if candidate.id != product.id and shown < section.settings.limit %}
+          <li>{% render 'jel-product-card', product: candidate %}</li>
+          {%- assign shown = shown | plus: 1 -%}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  </ul>
+</div>
+
+{% stylesheet %}
+  .jel-related {
+    padding-block: var(--jel-space-l);
+    border-top: var(--jel-border);
+  }
+
+  .jel-related__header {
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-related__header p {
+    color: var(--jel-ink-soft);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Liknande mönster",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Liknande mönster"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Samma motiv eller färger som det här mönstret."
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Antal mönster",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Liknande mönster"
+    }
+  ]
+}
+{% endschema %}

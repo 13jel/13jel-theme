@@ -93,6 +93,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-product.liquid ★
 │   ├── jel-palette.liquid ★
 │   ├── jel-pattern-preview.liquid ★
+│   ├── jel-related-patterns.liquid ★
 │   ├── jel-cart.liquid ★
 │   ├── page.liquid ✎              Textsidor (licenser, villkor, om, FAQ, kontakt)
 │   ├── 404.liquid ✎               Felsida med valbara mönsterförslag
@@ -120,7 +121,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── list-collections.json ·    Använder collections.liquid
 │   ├── page.json ·                Använder page.liquid
 │   ├── password.json ·
-│   ├── product.json ✎             Produkt, palett, förhandsvisning, fler mönster
+│   ├── product.json ✎             Produkt, palett, förhandsvisning, liknande mönster
 │   └── search.json ·              Använder search.liquid
 │   └── (övriga mallar) ·
 ├── .shopifyignore ★
@@ -140,6 +141,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `jel-palette.liquid` | Produkt | Mönstrets färgpalett från metafält – klicka för att kopiera hex-kod |
 | `jel-pattern-preview.liquid` | Produkt | Mönstret på olika ytor (platt, kudde, tapet, mobilskal) med skalreglage – custom element i `assets/jel-pattern-preview.js` |
 | `jel-cart.liquid` | Varukorg | Licens per rad, sammanfattning och obligatoriskt **samtycke till digital leverans** som sparas som orderattribut |
+| `jel-related-patterns.liquid` | Produkt | Liknande mönster rankade efter gemensamma taggar (2 p) och färgfamiljer (1 p) |
 | `page.liquid` | Textsidor | Läsvänlig kolumn med stil för rubriker, listor och tabeller, plus valfri knapp |
 | `404.liquid` | Felsida | Vänligt felmeddelande och mönsterförslag som väljs i editorn |
 | `search.liquid` | Sök | Mönster som produktkort, sidor som länkar, sidnumrering och tomt läge |
