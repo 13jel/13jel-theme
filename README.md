@@ -45,16 +45,16 @@ Projektet består av två delar:
 
 ```mermaid
 flowchart LR
-  A[Besökare] --> B[Kollektion<br>färg- och motivfilter]
-  B --> C[Produktsida<br>licenskort + förhandsvisning]
-  C --> D[Varukorg<br>samtycke digital leverans]
-  D --> E[Shopify-kassa]
-  E -->|orders/paid| F[13jel Studio]
-  F --> G[Licensnycklar<br>Supabase]
-  G --> H[Metafält + tagg<br>på ordern]
-  H --> I[Order levererad]
-  I --> J[Mejl till kund]
-  J --> K[/download/nyckel<br>max 5 ggr, 30 dagar]
+  A["Besökare"] --> B["Kollektion<br>färg- och motivfilter"]
+  B --> C["Produktsida<br>licenskort + förhandsvisning"]
+  C --> D["Varukorg<br>samtycke digital leverans"]
+  D --> E["Shopify-kassa"]
+  E -->|orders/paid| F["13jel Studio"]
+  F --> G["Licensnycklar<br>Supabase"]
+  G --> H["Metafält + tagg<br>på ordern"]
+  H --> I["Order levererad"]
+  I --> J["Mejl till kund"]
+  J --> K["/download/nyckel<br>max 5 ggr, 30 dagar"]
 ```
 
 ## Temat
