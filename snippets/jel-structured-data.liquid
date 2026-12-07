@@ -39,6 +39,12 @@
 {%- endif -%}
 
 {%- if template.name == 'index' -%}
+  {%- comment -%}
+    Sökmallen byggs i en tagg, eftersom klammerparenteserna
+    i {search_term_string} inte får stå inuti {{ }}.
+  {%- endcomment -%}
+  {%- assign search_target = request.origin | append: '/search?q={search_term_string}' -%}
+
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -55,7 +61,7 @@
           "url": {{ request.origin | json }},
           "potentialAction": {
             "@type": "SearchAction",
-            "target": {{ request.origin | append: '/search?q={search_term_string}' | json }},
+            "target": {{ search_target | json }},
             "query-input": "required name=search_term_string"
           }
         }
