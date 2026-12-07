@@ -194,3 +194,80 @@ a.jel-product-card:hover {
   vertical-align: -0.1em;
   flex-shrink: 0;
 }
+
+/* ---------- Textinnehåll från editorn (sidor, beskrivningar) ---------- */
+.jel-rte {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.jel-rte > * + * {
+  margin-top: var(--jel-space-s);
+}
+
+.jel-rte h2 {
+  margin-top: var(--jel-space-l);
+  font-size: 1.75rem;
+}
+
+.jel-rte h3 {
+  margin-top: var(--jel-space-m);
+  font-size: 1.3rem;
+}
+
+.jel-rte h2:first-child,
+.jel-rte h3:first-child {
+  margin-top: 0;
+}
+
+.jel-rte ul,
+.jel-rte ol {
+  padding-left: 1.4rem;
+}
+
+.jel-rte li + li {
+  margin-top: 0.35rem;
+}
+
+.jel-rte strong {
+  font-weight: 700;
+}
+
+.jel-rte table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--jel-white);
+  border: var(--jel-border);
+  border-radius: var(--jel-radius);
+  overflow: hidden;
+  font-size: 0.95rem;
+}
+
+.jel-rte th,
+.jel-rte td {
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--jel-paper-dark);
+}
+
+.jel-rte th {
+  background: var(--jel-ink);
+  color: var(--jel-paper);
+}
+
+.jel-rte tr:last-child td {
+  border-bottom: 0;
+}
+
+.jel-rte blockquote {
+  margin-inline: 0;
+  padding: var(--jel-space-s) var(--jel-space-m);
+  background: var(--jel-paper-dark);
+  border-left: 6px solid var(--jel-accent);
+  border-radius: 0 var(--jel-radius) var(--jel-radius) 0;
+}
+
+.jel-rte img {
+  border: var(--jel-border);
+  border-radius: var(--jel-radius);
+}

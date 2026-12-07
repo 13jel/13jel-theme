@@ -1,17 +1,62 @@
-{% comment %}
-  This section is used in the page template to render store pages like About us
-  or Contact us.
+<article class="jel-page">
+  <header class="jel-page__header">
+    <h1>{{ page.title }}</h1>
+  </header>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/page
-{% endcomment %}
+  <div class="jel-rte">
+    {{ page.content }}
+  </div>
 
-<h1>{{ page.title }}</h1>
+  {% if section.settings.show_button %}
+    <div class="jel-page__cta">
+      <a href="{{ section.settings.button_link | default: routes.all_products_collection_url }}" class="jel-button">
+        {{- section.settings.button_label -}}
+      </a>
+    </div>
+  {% endif %}
+</article>
 
-{{ page.content }}
+{% stylesheet %}
+  .jel-page {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-block: var(--jel-space-l);
+  }
+
+  .jel-page__header {
+    margin-bottom: var(--jel-space-m);
+    padding-bottom: var(--jel-space-s);
+    border-bottom: var(--jel-border);
+  }
+
+  .jel-page__cta {
+    margin-top: var(--jel-space-l);
+    padding-top: var(--jel-space-m);
+    border-top: var(--jel-border);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.page",
-  "settings": []
+  "name": "13jel Sida",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_button",
+      "label": "Visa knapp längst ner",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Knapptext",
+      "default": "Utforska mönster"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Knapplänk"
+    }
+  ]
 }
 {% endschema %}

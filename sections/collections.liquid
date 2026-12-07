@@ -1,83 +1,70 @@
-{% comment %}
-  This section is used in the list-collections template to render a list of
-  collections.
+<div class="jel-collections">
+  <header class="jel-collections__header">
+    <h1>{{ section.settings.heading }}</h1>
+    {% if section.settings.text != blank %}
+      <p>{{ section.settings.text }}</p>
+    {% endif %}
+  </header>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
+  <ul class="jel-grid">
+    {% for collection in collections %}
+      {%- liquid
+        if collection.handle == 'frontpage' or collection.products_count == 0
+          continue
+        endif
 
-<h1>{{ 'collections.title' | t }}</h1>
-
-<div
-  class="collections {{ section.settings.grid_item_width }}"
-  style="--grid-gap: {{ section.settings.grid_gap }}px"
->
-  {% for collection in collections %}
-    <a class="collection-card" href="{{ collection.url }}">
-      {% if collection.featured_image %}
-        {% render 'image',
-          class: 'collection-card__image',
-          image: collection.featured_image,
-          width: 600,
-          height: 600,
-          crop: 'center'
-        %}
-      {% endif %}
-
-      <div class="collection-card__content">
-        <p>{{ collection.title }}</p>
-
-        {% if collection.description %}
-          <p>{{ collection.description | strip_html | truncatewords: 15 }}</p>
-        {% endif %}
-      </div>
-    </a>
-  {% endfor %}
+        assign image = collection.image | default: collection.products.first.featured_image
+      -%}
+      <li>
+        <a href="{{ collection.url }}" class="jel-product-card jel-collections__card">
+          <div class="jel-product-card__image">
+            {% if image %}
+              {{ image | image_url: width: 600 | image_tag: loading: 'lazy', alt: collection.title }}
+            {% else %}
+              {{ 'collection-1' | placeholder_svg_tag: 'jel-placeholder' }}
+            {% endif %}
+          </div>
+          <div class="jel-product-card__info">
+            <h3>{{ collection.title }}</h3>
+            <p class="jel-product-card__price">{{ collection.products_count }} mönster</p>
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
 </div>
 
 {% stylesheet %}
-  .collections {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(var(--collection-card-size), 100%), 1fr));
-    gap: var(--grid-gap);
+  .jel-collections {
+    padding-block: var(--jel-space-l);
   }
-  .collections--compact {
-    --collection-card-size: 160px;
+
+  .jel-collections__header {
+    max-width: 40rem;
+    margin-bottom: var(--jel-space-m);
   }
-  .collections--full {
-    --collection-card-size: 280px;
-  }
-  .collection-card {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+
+  .jel-collections__header p {
+    color: var(--jel-ink-soft);
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.collections_grid",
+  "name": "13jel Kollektioner",
   "settings": [
     {
-      "type": "select",
-      "id": "grid_item_width",
-      "label": "t:labels.grid_item_width",
-      "options": [
-        { "value": "collections--compact", "label": "t:options.size.small" },
-        { "value": "collections--full", "label": "t:options.size.large" }
-      ],
-      "default": "collections--full"
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Kollektioner"
     },
     {
-      "type": "range",
-      "id": "grid_gap",
-      "label": "t:labels.grid_gap",
-      "min": 0,
-      "max": 50,
-      "step": 5,
-      "unit": "px",
-      "default": 10
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Mönster samlade efter motiv och säsong."
     }
-  ],
-  "presets": [{ "name": "t:general.collections_grid" }]
+  ]
 }
 {% endschema %}

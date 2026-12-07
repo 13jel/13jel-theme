@@ -61,6 +61,72 @@ flowchart LR
 
 Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inget krockar med Skeleton.
 
+### Filstruktur
+
+★ = egen fil  ✎ = Skeleton-fil som jag har skrivit om eller ändrat  · = oförändrad från Skeleton
+
+```
+13jel-theme/
+├── analytics/
+│   └── custom-pixel.js ★          Kopia av Custom Pixel i Shopify (laddas inte upp)
+├── assets/
+│   ├── 13jel.css ★                Designvariabler, bas, komponenter och textstil (.jel-rte)
+│   ├── jel-analytics.js ★         Samtycke, add_to_cart och begin_checkout
+│   ├── jel-pattern-preview.js ★   Custom element för förhandsvisningen
+│   ├── critical.css ✎             Temafärger borttagna
+│   └── icon-*.svg ·
+├── config/ ·
+├── docs/
+│   └── screenshots/ ★
+├── layout/
+│   ├── theme.liquid ✎             Typsnitt, egen CSS, GTM och dataLayer
+│   └── password.liquid ✎          GTM
+├── locales/ ·
+├── sections/
+│   ├── header.liquid ✎            Fast header med mobilmeny
+│   ├── footer.liquid ✎
+│   ├── header-group.json ·
+│   ├── footer-group.json ✎
+│   ├── jel-hero.liquid ★
+│   ├── jel-featured-patterns.liquid ★
+│   ├── jel-collection.liquid ★
+│   ├── jel-product.liquid ★
+│   ├── jel-palette.liquid ★
+│   ├── jel-pattern-preview.liquid ★
+│   ├── jel-cart.liquid ★
+│   ├── page.liquid ✎              Textsidor (licenser, villkor, om, FAQ, kontakt)
+│   ├── 404.liquid ✎               Felsida med valbara mönsterförslag
+│   ├── search.liquid ✎            Sök med produktkort och sidor
+│   ├── collections.liquid ✎       Alla kollektioner som kort
+│   ├── article.liquid ·
+│   ├── blog.liquid ·
+│   └── password.liquid ·
+├── snippets/
+│   ├── jel-product-card.liquid ★
+│   ├── jel-family-color.liquid ★
+│   ├── jel-gtm-head.liquid ★
+│   ├── jel-datalayer.liquid ★
+│   ├── css-variables.liquid ·
+│   ├── image.liquid ·
+│   └── meta-tags.liquid ·
+├── templates/
+│   ├── 404.json ✎                 Valda mönsterförslag
+│   ├── article.json ·
+│   ├── blog.json ·
+│   ├── cart.json ✎                13jel-varukorg
+│   ├── collection.json ✎          13jel-kollektion
+│   ├── gift_card.liquid ·
+│   ├── index.json ✎               Hero + utvalda mönster
+│   ├── list-collections.json ·    Använder collections.liquid
+│   ├── page.json ·                Använder page.liquid
+│   ├── password.json ·
+│   ├── product.json ✎             Produkt, palett, förhandsvisning, fler mönster
+│   └── search.json ·              Använder search.liquid
+│   └── (övriga mallar) ·
+├── .shopifyignore ★
+└── README.md ★
+```
+
 ### Sektioner
 
 | Fil | Används på | Innehåll |
@@ -74,6 +140,10 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `jel-palette.liquid` | Produkt | Mönstrets färgpalett från metafält – klicka för att kopiera hex-kod |
 | `jel-pattern-preview.liquid` | Produkt | Mönstret på olika ytor (platt, kudde, tapet, mobilskal) med skalreglage – custom element i `assets/jel-pattern-preview.js` |
 | `jel-cart.liquid` | Varukorg | Licens per rad, sammanfattning och obligatoriskt **samtycke till digital leverans** som sparas som orderattribut |
+| `page.liquid` | Textsidor | Läsvänlig kolumn med stil för rubriker, listor och tabeller, plus valfri knapp |
+| `404.liquid` | Felsida | Vänligt felmeddelande och mönsterförslag som väljs i editorn |
+| `search.liquid` | Sök | Mönster som produktkort, sidor som länkar, sidnumrering och tomt läge |
+| `collections.liquid` | `/collections` | Alla kollektioner som kort med bild och antal mönster |
 
 ### Snippets och assets
 
