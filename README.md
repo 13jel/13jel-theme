@@ -110,6 +110,12 @@ GA4 är implementerat via GTM. Ingen spårning sker innan besökaren har godkän
 
 **GTM-konfiguration:** Google-tagg (utlöses vid initiering, utom i pixeln) och en GA4-händelsetagg för alla e-handelshändelser, med e-handelsdata från datalagret.
 
+| Tag Assistant | GA4 Realtid |
+|---|---|
+| ![Google Tag Assistant](docs/screenshots/google-tag-assistant.png) | ![GA4 Realtid](docs/screenshots/google-analytics.png) |
+
+>Besökare med annonsblockerare eller webbläsare med inbyggt spårningsskydd (t.ex. Brave) blockerar av rutin GTM och syns inte i GA4. 
+
 ## Köra lokalt
 
 Kräver [Shopify CLI](https://shopify.dev/docs/api/shopify-cli).
