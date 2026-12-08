@@ -295,7 +295,7 @@ shopify theme push --live
 
 | Färglägg mönstret själv | Hitta på färg |
 |---|---|
-| ![Färglägg](docs/screenshots/farglagg.gif) | ![Sök på färg](docs/screenshots/fargsok.png) |
+| ![Färglägg](docs/screenshots/farglagg.png) | ![Sök på färg](docs/screenshots/fargsok.png) |
 
 | Levande produktkort | Önskelista |
 |---|---|
