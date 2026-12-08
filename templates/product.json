@@ -12,6 +12,10 @@
       "type": "jel-pattern-preview",
       "settings": {}
     },
+    "recolor": {
+      "type": "jel-recolor",
+      "settings": {}
+    },
     "reviews": {
       "type": "jel-reviews",
       "settings": {}
@@ -21,5 +25,5 @@
       "settings": {}
     }
   },
-  "order": ["main", "palette", "preview", "reviews", "related"]
+  "order": ["main", "palette", "preview", "recolor", "reviews", "related"]
 }
