@@ -31,7 +31,7 @@ Projektet består av två delar:
 |---|---|
 | Val av e-handelsplattform | Shopify |
 | Produkter administreras i plattformens admin | 12 mönster med licensvarianter, SKU:er, taggar, automatiska och manuella kollektioner och metafält – allt i Shopify admin |
-| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, mönsterförhandsvisning, färgpalett, recensioner, liknande mönster och sök på färg. Textsidor, sök, 404 och kollektionslistan är omgjorda. Allt redigerbart i temaeditorn |
+| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, mönsterförhandsvisning, färgpalett, recensioner, liknande mönster och sök på färg. Textsidor, sök, 404 och kollektionslistan är omgjorda. Ljust och mörkt läge. Allt redigerbart i temaeditorn |
 | Google Analytics via Google Tag Manager | GTM i `theme.liquid` med Consent Mode v2, e-handelshändelser via `dataLayer` och köp via Custom Pixel i kassan. Se [Analys](#analys) |
 | Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Färgpalett som räknas fram ur mönsterbilden och används i färgfilter, färgsök och liknande mönster. Recensioner från verifierade köpare som synkas till produktens metafält |
 | Deployat | Temat är publicerat i butiken, appen ligger på Vercel och deployas automatiskt vid push till `main` |
@@ -77,11 +77,13 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 ├── analytics/
 │   └── custom-pixel.js ★          Kopia av Custom Pixel i Shopify (laddas inte upp)
 ├── assets/
-│   ├── 13jel.css ★                Designvariabler, bas, komponenter, stjärnbetyg och textstil (.jel-rte)
+│   ├── 13jel.css ★                Designvariabler, ljust och mörkt läge, komponenter, stjärnbetyg och textstil
 │   ├── favicon.png ★              Egen ikon
 │   ├── jel-analytics.js ★         Samtycke, add_to_cart och begin_checkout
 │   ├── jel-cart-drawer.js ★       Custom element för minivarukorgen
 │   ├── jel-color-search.js ★      Custom element för sök på färg (CIELAB)
+│   ├── jel-easter-egg.js ★        🥚
+│   ├── jel-easter-egg.png ★       Egen illustration
 │   ├── jel-pattern-preview.js ★   Custom element för förhandsvisningen
 │   ├── critical.css ✎             Temafärger borttagna
 │   └── icon-*.svg ·
@@ -89,11 +91,11 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 ├── docs/
 │   └── screenshots/ ★
 ├── layout/
-│   ├── theme.liquid ✎             Typsnitt, favicon, egen CSS, GTM, strukturerad data, minivarukorg och dataLayer
+│   ├── theme.liquid ✎             Lägesskript, typsnitt, favicon, egen CSS, GTM, strukturerad data, minivarukorg och dataLayer
 │   └── password.liquid ✎          GTM
 ├── locales/ ·
 ├── sections/
-│   ├── header.liquid ✎            Fast header med mobilmeny
+│   ├── header.liquid ✎            Fast header med knapp för mörkt läge och mobilmeny
 │   ├── footer.liquid ✎
 │   ├── header-group.json ·
 │   ├── footer-group.json ✎
@@ -119,6 +121,8 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-product-card.liquid ★
 │   ├── jel-stars.liquid ★
 │   ├── jel-family-color.liquid ★
+│   ├── jel-theme-toggle.liquid ★
+│   ├── jel-easter-egg.liquid ★
 │   ├── jel-gtm-head.liquid ★
 │   ├── jel-datalayer.liquid ★
 │   ├── jel-structured-data.liquid ★
@@ -147,7 +151,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 
 | Fil | Används på | Innehåll |
 |---|---|---|
-| `header.liquid` | Alla sidor | Fast i toppen vid scroll, logga, meny, konto, varukorg med antal och mobilmeny utan JS (`<details>`) |
+| `header.liquid` | Alla sidor | Fast i toppen vid scroll, logga, meny, knapp för ljust/mörkt läge, konto, varukorg med antal och mobilmeny utan JS (`<details>`) |
 | `footer.liquid` | Alla sidor | Slogan, meny, betalikoner |
 | `jel-hero.liquid` | Startsida | Eget mönster tilat som bakgrund, med justerbar rutstorlek i editorn |
 | `jel-featured-patterns.liquid` | Startsida | Rutnät med valfri kollektion |
@@ -172,10 +176,12 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `snippets/jel-product-card.liquid` | Återanvänt produktkort med stjärnbetyg och färgrutor |
 | `snippets/jel-stars.liquid` | Stjärnbetyg med halva stjärnor och uppläst betyg för skärmläsare |
 | `snippets/jel-family-color.liquid` | Representativ färg per färgfamilj |
+| `snippets/jel-theme-toggle.liquid` | Knapp för ljust/mörkt läge, valet sparas i `localStorage` |
+| `snippets/jel-easter-egg.liquid` | 🥚 |
 | `snippets/jel-gtm-head.liquid` | GTM + Consent Mode v2 |
 | `snippets/jel-datalayer.liquid` | E-handelsdata till `dataLayer` |
 | `snippets/jel-structured-data.liquid` | Strukturerad data (schema.org) för produkter och startsida |
-| `assets/13jel.css` | Designvariabler, typografi, knappar, kort, rutnät, stjärnbetyg och textstil |
+| `assets/13jel.css` | Designvariabler, ljust och mörkt läge, typografi, knappar, kort, rutnät, stjärnbetyg och textstil |
 | `assets/jel-analytics.js` | Samtycke och klickhändelser |
 | `assets/jel-cart-drawer.js` | Lägg till och ta bort utan omladdning, uppdaterar antalet i headern |
 | `assets/jel-color-search.js` | Färgomvandling sRGB → CIELAB och rankning av mönster |
@@ -193,6 +199,10 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `product.reviews.rating_count` | Heltal | Appen vid godkänd recension | Antal recensioner |
 | `product.custom.reviews` | JSON | Appen vid godkänd recension | De 10 senaste recensionerna |
 | `order.custom.licenses` | JSON | Appens webhook | Licensnycklar och nedladdningslänkar på ordern i admin |
+
+## Mörkt läge
+
+Temat följer systemets inställning (`prefers-color-scheme`) och har en knapp i headern för att välja själv. Valet sparas i `localStorage` och sätts med ett litet skript allra först i `<head>`, före CSS:en, så att sidan aldrig blinkar till i fel läge. Eftersom alla färger är CSS-variabler (`--jel-*`) räcker det att byta värdena på ett ställe – kraftpapperet blir mörk choklad och konturerna krämvita.
 
 ## SEO
 
@@ -213,6 +223,7 @@ GA4 är implementerat via GTM. Ingen spårning sker innan besökaren har godkän
 | `view_cart` | Varukorg | `jel-datalayer.liquid` |
 | `begin_checkout` | Varukorg | `jel-analytics.js` – väntar på GTM innan formuläret skickas |
 | `purchase` | Kassa | Custom Pixel (`analytics/custom-pixel.js`) som laddar samma GTM-container |
+| `easter_egg_found` | Alla sidor | `jel-easter-egg.js` 🥚 |
 
 **GTM-konfiguration:** Google-tagg (utlöses vid initiering, utom i pixeln) och en GA4-händelsetagg för alla e-handelshändelser, med e-handelsdata från datalagret.
 
@@ -258,6 +269,21 @@ shopify theme push --live
 |---|---|
 | ![Minivarukorg](docs/screenshots/minivarukorg.png) | ![Varukorg](docs/screenshots/varukorg.png) |
 
-| Order i admin | |
+| Mörkt läge | Order i admin |
 |---|---|
-| ![Order](docs/screenshots/order-admin.png) | |
+| ![Mörkt läge](docs/screenshots/morkt-lage.png) | ![Order](docs/screenshots/order-admin.png) |
+
+---
+
+<details>
+<summary>🥚 Det finns ett påskägg någonstans i butiken. Klicka för att se det – men bara om du ger upp!</summary>
+
+<br>
+
+![Påskägget](docs/screenshots/paskagg.png)
+
+**Så hittar du det:**
+- **Dator:** ↑ ↑ ↓ ↓ ← → ← → B A
+- **Mobil:** tryck 13 gånger på sloganen i footern inom fem sekunder
+
+</details>
