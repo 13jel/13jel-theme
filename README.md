@@ -73,6 +73,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── 13jel.css ★                Designvariabler, bas, komponenter och textstil (.jel-rte)
 │   ├── jel-analytics.js ★         Samtycke, add_to_cart och begin_checkout
 │   ├── jel-pattern-preview.js ★   Custom element för förhandsvisningen
+│   ├── jel-color-search.js ★
 │   ├── critical.css ✎             Temafärger borttagna
 │   └── icon-*.svg ·
 ├── config/ ·
@@ -95,6 +96,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-pattern-preview.liquid ★
 │   ├── jel-related-patterns.liquid ★
 │   ├── jel-cart.liquid ★
+│   ├── jel-color-search.liquid ★
 │   ├── page.liquid ✎              Textsidor (licenser, villkor, om, FAQ, kontakt)
 │   ├── 404.liquid ✎               Felsida med valbara mönsterförslag
 │   ├── search.liquid ✎            Sök med produktkort och sidor
@@ -122,7 +124,8 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── page.json ·                Använder page.liquid
 │   ├── password.json ·
 │   ├── product.json ✎             Produkt, palett, förhandsvisning, liknande mönster
-│   └── search.json ·              Använder search.liquid
+│   ├── search.json ·              Använder search.liquid
+│   ├── page.color-search.json ★
 │   └── (övriga mallar) ·
 ├── .shopifyignore ★
 └── README.md ★
@@ -142,6 +145,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `jel-pattern-preview.liquid` | Produkt | Mönstret på olika ytor (platt, kudde, tapet, mobilskal) med skalreglage – custom element i `assets/jel-pattern-preview.js` |
 | `jel-cart.liquid` | Varukorg | Licens per rad, sammanfattning och obligatoriskt **samtycke till digital leverans** som sparas som orderattribut |
 | `jel-related-patterns.liquid` | Produkt | Liknande mönster rankade efter gemensamma taggar (2 p) och färgfamiljer (1 p) |
+| `jel-color-search.liquid` | Hitta på färg | Sök mönster på färg (väljare, hex, pipett, snabbval). Jämför mot alla palettfärger med ΔE i CIELAB |
 | `page.liquid` | Textsidor | Läsvänlig kolumn med stil för rubriker, listor och tabeller, plus valfri knapp |
 | `404.liquid` | Felsida | Vänligt felmeddelande och mönsterförslag som väljs i editorn |
 | `search.liquid` | Sök | Mönster som produktkort, sidor som länkar, sidnumrering och tomt läge |
