@@ -1,0 +1,283 @@
+{%- assign palette = product.metafields.custom.palette.value -%}
+
+{%- if palette != blank and product.featured_image -%}
+  <jel-recolor
+    class="jel-recolor"
+    data-image="{{ product.featured_image | image_url: width: 600 }}"
+  >
+    <script type="application/json" data-palette>
+      [
+        {%- for color in palette -%}
+          {{ color | upcase | json }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    </script>
+
+    <div class="jel-recolor__header">
+      <h2>{{ section.settings.heading }}</h2>
+      {% if section.settings.text != blank %}
+        <p>{{ section.settings.text }}</p>
+      {% endif %}
+    </div>
+
+    <div class="jel-recolor__layout">
+      <div
+        class="jel-recolor__stage"
+        data-stage
+        style="--tile-size: 160px; background-image: url('{{ product.featured_image | image_url: width: 600 }}');"
+        role="img"
+        aria-label="Förhandsvisning av {{ product.title | escape }} i valda färger"
+      ></div>
+
+      <div class="jel-card jel-recolor__controls">
+        <fieldset class="jel-recolor__colors">
+          <legend>Mönstrets färger</legend>
+          {% for color in palette %}
+            {%- assign hex = color | upcase -%}
+            <label class="jel-recolor__color">
+              <input
+                type="color"
+                value="{{ hex | downcase }}"
+                data-color-index="{{ forloop.index0 }}"
+                aria-label="Färg {{ forloop.index }}"
+              >
+              <span>
+                <strong>Färg {{ forloop.index }}</strong>
+                <code data-color-label="{{ forloop.index0 }}">{{ hex }}</code>
+              </span>
+            </label>
+          {% endfor %}
+        </fieldset>
+
+        <label class="jel-recolor__scale">
+          <span>Storlek på mönsterrutan</span>
+          <input type="range" min="80" max="320" step="10" value="160" data-scale>
+        </label>
+
+        <div class="jel-recolor__buttons">
+          <button type="button" class="jel-button" data-shuffle>🎲 Slumpa färgtema</button>
+          <button type="button" class="jel-recolor__secondary" data-reset>↺ Återställ</button>
+        </div>
+
+        <div class="jel-recolor__order">
+          <p>{{ section.settings.order_text }}</p>
+          <div class="jel-recolor__buttons">
+            <button type="button" class="jel-recolor__secondary" data-copy>Kopiera färgkoderna</button>
+            <a href="{{ section.settings.contact_link | default: '/pages/kontakt' }}">Kontakta mig →</a>
+          </div>
+        </div>
+
+        <p class="jel-recolor__status" role="status" aria-live="polite" data-status></p>
+      </div>
+    </div>
+  </jel-recolor>
+
+  <script src="{{ 'jel-recolor.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .jel-recolor {
+    display: block;
+    padding-block: var(--jel-space-l);
+    border-top: var(--jel-border);
+  }
+
+  .jel-recolor__header {
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-recolor__header p {
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-recolor__layout {
+    display: grid;
+    gap: var(--jel-space-m);
+  }
+
+  @media (min-width: 900px) {
+    .jel-recolor__layout {
+      grid-template-columns: 3fr 2fr;
+      align-items: start;
+    }
+  }
+
+  .jel-recolor__stage {
+    aspect-ratio: 4 / 3;
+    background-size: var(--tile-size);
+    background-repeat: repeat;
+    border: var(--jel-border);
+    border-radius: var(--jel-radius);
+    box-shadow: var(--jel-shadow);
+    transition: opacity 0.3s ease;
+  }
+
+  .jel-recolor:not(.is-ready) .jel-recolor__stage {
+    opacity: 0.6;
+  }
+
+  .jel-recolor.is-failed .jel-recolor__controls fieldset,
+  .jel-recolor.is-failed .jel-recolor__scale,
+  .jel-recolor.is-failed .jel-recolor__buttons {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Färgväljare */
+  .jel-recolor__colors {
+    border: 0;
+    padding: 0;
+    margin: 0 0 var(--jel-space-s);
+    display: grid;
+    gap: var(--jel-space-xs);
+  }
+
+  .jel-recolor__colors legend {
+    font-family: var(--jel-font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: var(--jel-space-xs);
+  }
+
+  .jel-recolor__color {
+    display: flex;
+    align-items: center;
+    gap: var(--jel-space-s);
+    cursor: pointer;
+  }
+
+  .jel-recolor__color input {
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    background: none;
+    border: 2px solid var(--jel-ink);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .jel-recolor__color input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .jel-recolor__color input::-webkit-color-swatch {
+    border: 0;
+    border-radius: 8px;
+  }
+
+  .jel-recolor__color input:focus-visible {
+    outline: 3px solid var(--jel-green);
+    outline-offset: 2px;
+  }
+
+  .jel-recolor__color span {
+    display: grid;
+  }
+
+  .jel-recolor__color code {
+    font-size: 0.85rem;
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-recolor__scale {
+    display: grid;
+    gap: 0.25rem;
+    margin-bottom: var(--jel-space-s);
+    font-weight: 700;
+  }
+
+  .jel-recolor__scale input {
+    accent-color: var(--jel-accent);
+  }
+
+  /* Knappar */
+  .jel-recolor__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--jel-space-xs);
+  }
+
+  .jel-recolor__secondary {
+    padding: 0.6rem 1rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--jel-ink);
+    background: var(--jel-paper);
+    border: 2px solid var(--jel-ink);
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .jel-recolor__secondary:hover {
+    background: var(--jel-paper-dark);
+  }
+
+  /* Beställ – visas först när kunden har ändrat något */
+  .jel-recolor__order {
+    display: none;
+    margin-top: var(--jel-space-s);
+    padding-top: var(--jel-space-s);
+    border-top: 2px dashed var(--jel-ink-soft);
+  }
+
+  .jel-recolor[data-changed] .jel-recolor__order {
+    display: block;
+  }
+
+  .jel-recolor__order p {
+    margin: 0 0 var(--jel-space-xs);
+    font-size: 0.95rem;
+  }
+
+  .jel-recolor__order a {
+    font-weight: 700;
+  }
+
+  .jel-recolor__status {
+    min-height: 1.4em;
+    margin: var(--jel-space-xs) 0 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--jel-green);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Färglägg",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Färglägg mönstret själv"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Byt färgerna i paletten och se mönstret i dina egna färger direkt – till exempel för att matcha din grafiska profil eller ditt vardagsrum."
+    },
+    {
+      "type": "textarea",
+      "id": "order_text",
+      "label": "Text om egen färgsättning",
+      "default": "Gillar du din färgsättning? Kopiera färgkoderna och kontakta mig, så ritar jag mönstret i dina färger."
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Länk till kontaktsidan"
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Färglägg"
+    }
+  ]
+}
+{% endschema %}
