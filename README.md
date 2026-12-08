@@ -31,7 +31,7 @@ Projektet består av två delar:
 |---|---|
 | Val av e-handelsplattform | Shopify |
 | Produkter administreras i plattformens admin | 12 mönster med licensvarianter, SKU:er, taggar, automatiska och manuella kollektioner och metafält – allt i Shopify admin |
-| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, önskelista, mönsterförhandsvisning, färgpalett, recensioner, liknande mönster och sök på färg. Levande produktkort, ljust och mörkt läge. Textsidor, sök, 404 och kollektionslistan är omgjorda. Allt redigerbart i temaeditorn |
+| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, önskelista, mönsterförhandsvisning, färgpalett, recensioner, liknande mönster och sök på färg. Levande produktkort, ljust och mörkt läge samt vinterläge i december. Textsidor, sök, 404 och kollektionslistan är omgjorda. Allt redigerbart i temaeditorn |
 | Google Analytics via Google Tag Manager | GTM i `theme.liquid` med Consent Mode v2, e-handelshändelser via `dataLayer` och köp via Custom Pixel i kassan. Se [Analys](#analys) |
 | Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Färgpalett som räknas fram ur mönsterbilden och används i färgfilter, färgsök och liknande mönster. Recensioner från verifierade köpare som synkas till produktens metafält |
 | Deployat | Temat är publicerat i butiken, appen ligger på Vercel och deployas automatiskt vid push till `main` |
@@ -77,7 +77,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 ├── analytics/
 │   └── custom-pixel.js ★          Kopia av Custom Pixel i Shopify (laddas inte upp)
 ├── assets/
-│   ├── 13jel.css ★                Designvariabler, ljust och mörkt läge, komponenter, levande kort, stjärnbetyg och textstil
+│   ├── 13jel.css ★                Designvariabler, ljust/mörkt läge, vinterläge, komponenter, levande kort, stjärnbetyg och textstil
 │   ├── favicon.png ★              Egen ikon
 │   ├── jel-analytics.js ★         Samtycke, add_to_cart och begin_checkout
 │   ├── jel-cart-drawer.js ★       Custom element för minivarukorgen
@@ -96,7 +96,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   └── password.liquid ✎          GTM
 ├── locales/ ·
 ├── sections/
-│   ├── header.liquid ✎            Fast header med mörkt läge, önskelista och mobilmeny
+│   ├── header.liquid ✎            Fast header med vinterläge, mörkt läge, önskelista och mobilmeny
 │   ├── footer.liquid ✎
 │   ├── header-group.json ·
 │   ├── footer-group.json ✎
@@ -124,6 +124,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-stars.liquid ★
 │   ├── jel-family-color.liquid ★
 │   ├── jel-theme-toggle.liquid ★
+│   ├── jel-winter.liquid ★
 │   ├── jel-easter-egg.liquid ★
 │   ├── jel-gtm-head.liquid ★
 │   ├── jel-datalayer.liquid ★
@@ -154,7 +155,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 
 | Fil | Används på | Innehåll |
 |---|---|---|
-| `header.liquid` | Alla sidor | Fast i toppen vid scroll, logga, meny, knapp för ljust/mörkt läge, önskelista och varukorg med antal, konto och mobilmeny utan JS (`<details>`) |
+| `header.liquid` | Alla sidor | Fast i toppen vid scroll, logga, meny, knappar för snöfall och ljust/mörkt läge, önskelista och varukorg med antal, konto och mobilmeny utan JS (`<details>`). Inställning för vinterläge i editorn |
 | `footer.liquid` | Alla sidor | Slogan, meny, betalikoner |
 | `jel-hero.liquid` | Startsida | Eget mönster tilat som bakgrund, med justerbar rutstorlek i editorn |
 | `jel-featured-patterns.liquid` | Startsida | Rutnät med valfri kollektion |
@@ -181,11 +182,12 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `snippets/jel-stars.liquid` | Stjärnbetyg med halva stjärnor och uppläst betyg för skärmläsare |
 | `snippets/jel-family-color.liquid` | Representativ färg per färgfamilj |
 | `snippets/jel-theme-toggle.liquid` | Knapp för ljust/mörkt läge, valet sparas i `localStorage` |
+| `snippets/jel-winter.liquid` | Vinterläge: snöfall och snö på headern, automatiskt 1 dec – 6 jan. Styrs i temaeditorn och kan stängas av av besökaren |
 | `snippets/jel-easter-egg.liquid` | 🥚 |
 | `snippets/jel-gtm-head.liquid` | GTM + Consent Mode v2 |
 | `snippets/jel-datalayer.liquid` | E-handelsdata till `dataLayer` |
 | `snippets/jel-structured-data.liquid` | Strukturerad data (schema.org) för produkter och startsida |
-| `assets/13jel.css` | Designvariabler, ljust och mörkt läge, typografi, knappar, kort, levande kort, rutnät, stjärnbetyg, önskelista och textstil |
+| `assets/13jel.css` | Designvariabler, ljust/mörkt läge, vinterläge, typografi, knappar, kort, levande kort, rutnät, stjärnbetyg, önskelista och textstil |
 | `assets/jel-analytics.js` | Samtycke och klickhändelser |
 | `assets/jel-cart-drawer.js` | Lägg till och ta bort utan omladdning, uppdaterar antalet i headern |
 | `assets/jel-color-search.js` | Färgomvandling sRGB → CIELAB och rankning av mönster |
@@ -212,6 +214,14 @@ När man håller musen över ett produktkort, eller tabbar till det, tonar möns
 ## Mörkt läge
 
 Temat följer systemets inställning (`prefers-color-scheme`) och har en knapp i headern för att välja själv. Valet sparas i `localStorage` och sätts med ett litet skript allra först i `<head>`, före CSS:en, så att sidan aldrig blinkar till i fel läge. Eftersom alla färger är CSS-variabler (`--jel-*`) räcker det att byta värdena på ett ställe – kraftpapperet blir mörk choklad och konturerna krämvita.
+
+## Vinterläge
+
+Mellan 1 december och 6 januari faller snö över butiken och snödroppar hänger från headerns underkant. Datumet kontrolleras i besökarens webbläsare, så Shopifys sidcache påverkar inte. Snöfallet ligger mellan innehållet och headern och släpper igenom alla klick.
+
+- **Administratören** väljer *Automatiskt*, *Alltid på* eller *Av* under Header i temaeditorn
+- **Besökaren** kan stänga av snöfallet med ❄-knappen i headern – valet sparas i `localStorage`
+- **Vid `prefers-reduced-motion`** visas bara snön på headern, utan snöfall
 
 ## SEO
 
@@ -283,9 +293,13 @@ shopify theme push --live
 |---|---|
 | ![Minivarukorg](docs/screenshots/minivarukorg.png) | ![Varukorg](docs/screenshots/varukorg.png) |
 
-| Mörkt läge | Order i admin |
+| Mörkt läge | Vinterläge |
 |---|---|
-| ![Mörkt läge](docs/screenshots/morkt-lage.png) | ![Order](docs/screenshots/order-admin.png) |
+| ![Mörkt läge](docs/screenshots/morkt-lage.png) | ![Vinterläge](docs/screenshots/vinterlage.png) |
+
+| Order i admin | |
+|---|---|
+| ![Order](docs/screenshots/order-admin.png) | |
 
 ---
 
