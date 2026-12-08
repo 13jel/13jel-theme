@@ -1,0 +1,283 @@
+<jel-cart-drawer>
+  <dialog
+    class="jel-drawer"
+    aria-labelledby="CartDrawerTitle"
+    data-cart-count="{{ cart.item_count }}"
+    scroll-lock
+  >
+    <div class="jel-drawer__inner" data-drawer-inner>
+      <header class="jel-drawer__header">
+        <h2 id="CartDrawerTitle">Varukorg</h2>
+        <button type="button" class="jel-drawer__close" data-close aria-label="Stäng varukorgen">×</button>
+      </header>
+
+      <p class="jel-drawer__notice" role="status" aria-live="polite" data-notice></p>
+
+      {% if cart.item_count > 0 %}
+        <ul class="jel-drawer__items">
+          {% for item in cart.items %}
+            <li class="jel-drawer__item" data-variant-id="{{ item.variant_id }}">
+              <a href="{{ item.url }}" class="jel-drawer__image">
+                {% if item.image %}
+                  {{ item.image | image_url: width: 200 | image_tag: alt: item.product.title, loading: 'lazy' }}
+                {% endif %}
+              </a>
+
+              <div class="jel-drawer__details">
+                <a href="{{ item.url }}" class="jel-drawer__title">{{ item.product.title }}</a>
+                {% unless item.product.has_only_default_variant %}
+                  <span class="jel-drawer__license">Licens: {{ item.variant.title }}</span>
+                {% endunless %}
+                <button type="button" class="jel-drawer__remove" data-remove="{{ item.key }}">
+                  Ta bort
+                </button>
+              </div>
+
+              <span class="jel-drawer__price">{{ item.final_line_price | money }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <footer class="jel-drawer__footer">
+          <div class="jel-drawer__total">
+            <span>Totalt</span>
+            <strong>{{ cart.total_price | money }}</strong>
+          </div>
+          <p class="jel-drawer__info">Digital leverans direkt efter köp. Moms ingår.</p>
+          <a href="{{ routes.cart_url }}" class="jel-button jel-drawer__checkout">
+            Till varukorgen och kassan
+          </a>
+          <button type="button" class="jel-drawer__continue" data-close>
+            Fortsätt titta på mönster
+          </button>
+        </footer>
+      {% else %}
+        <div class="jel-drawer__empty">
+          <p>Din varukorg är tom.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="jel-button">Utforska mönster</a>
+        </div>
+      {% endif %}
+    </div>
+  </dialog>
+</jel-cart-drawer>
+
+{% stylesheet %}
+  .jel-drawer {
+    inset: 0 0 0 auto;
+    margin: 0;
+    width: min(26rem, 100vw);
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    background: var(--jel-paper);
+    color: var(--jel-ink);
+    border: 0;
+    border-left: var(--jel-border);
+  }
+
+  .jel-drawer[open] {
+    animation: jel-drawer-in 0.25s ease-out;
+  }
+
+  .jel-drawer::backdrop {
+    background: rgba(43, 36, 32, 0.45);
+  }
+
+  @keyframes jel-drawer-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jel-drawer[open] {
+      animation: none;
+    }
+  }
+
+  .jel-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .jel-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--jel-space-s) var(--jel-space-m);
+    border-bottom: var(--jel-border);
+  }
+
+  .jel-drawer__header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .jel-drawer__close {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.75rem;
+    line-height: 1;
+    background: var(--jel-paper);
+    color: var(--jel-ink);
+    border: var(--jel-border);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .jel-drawer__close:hover {
+    background: var(--jel-paper-dark);
+  }
+
+  .jel-drawer__notice:empty {
+    display: none;
+  }
+
+  .jel-drawer__notice {
+    margin: var(--jel-space-s) var(--jel-space-m) 0;
+    padding: 0.6rem var(--jel-space-s);
+    background: var(--jel-paper-dark);
+    border: 2px solid var(--jel-ink);
+    border-radius: 10px;
+    font-weight: 700;
+  }
+
+  /* Rader */
+  .jel-drawer__items {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: var(--jel-space-s) var(--jel-space-m);
+  }
+
+  .jel-drawer__item {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    gap: var(--jel-space-s);
+    align-items: start;
+    padding-block: var(--jel-space-s);
+    border-bottom: 1px solid var(--jel-paper-dark);
+  }
+
+  .jel-drawer__image {
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--jel-white);
+    border: 2px solid var(--jel-ink);
+    border-radius: 8px;
+  }
+
+  .jel-drawer__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .jel-drawer__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  .jel-drawer__title {
+    color: var(--jel-ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .jel-drawer__title:hover {
+    color: var(--jel-accent);
+  }
+
+  .jel-drawer__license {
+    font-size: 0.9rem;
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-drawer__remove {
+    padding: 0;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--jel-ink-soft);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .jel-drawer__remove:hover {
+    color: var(--jel-accent);
+  }
+
+  .jel-drawer__price {
+    font-weight: 700;
+    color: var(--jel-accent);
+    white-space: nowrap;
+  }
+
+  /* Botten */
+  .jel-drawer__footer {
+    padding: var(--jel-space-s) var(--jel-space-m) var(--jel-space-m);
+    border-top: var(--jel-border);
+    background: var(--jel-paper-dark);
+  }
+
+  .jel-drawer__total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.25rem;
+  }
+
+  .jel-drawer__info {
+    margin: 0.25rem 0 var(--jel-space-s);
+    font-size: 0.85rem;
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-drawer__checkout {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+
+  .jel-drawer__continue {
+    display: block;
+    width: 100%;
+    margin-top: var(--jel-space-xs);
+    padding: 0.5rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--jel-ink);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .jel-drawer__empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--jel-space-s);
+    padding: var(--jel-space-m);
+    text-align: center;
+  }
+
+  /* Laddar */
+  jel-cart-drawer[aria-busy='true'] .jel-drawer__inner {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Minivarukorg"
+}
+{% endschema %}
