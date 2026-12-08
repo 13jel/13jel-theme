@@ -29,9 +29,9 @@ Projektet består av två delar:
 |---|---|
 | Val av e-handelsplattform | Shopify |
 | Produkter administreras i plattformens admin | 12 mönster med licensvarianter, SKU:er, taggar, automatiska och manuella kollektioner och metafält – allt i Shopify admin |
-| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, mönsterförhandsvisning och färgpalett. Allt redigerbart i temaeditorn |
+| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, mönsterförhandsvisning, färgpalett, liknande mönster och sök på färg. Textsidor, sök, 404 och kollektionslistan är omgjorda. Allt redigerbart i temaeditorn |
 | Google Analytics via Google Tag Manager | GTM i `theme.liquid` med Consent Mode v2, e-handelshändelser via `dataLayer` och köp via Custom Pixel i kassan. Se [Analys](#analys) |
-| Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Plus färgpalett som räknas fram ur mönsterbilden |
+| Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Plus färgpalett som räknas fram ur mönsterbilden och används i butikens färgfilter, färgsök och liknande mönster |
 | Deployat | Temat är publicerat i butiken, appen ligger på Vercel och deployas automatiskt vid push till `main` |
 
 ### Betyg VG
@@ -46,8 +46,11 @@ Projektet består av två delar:
 ```mermaid
 flowchart LR
   A["Besökare"] --> B["Kollektion<br>färg- och motivfilter"]
+  A --> S["Hitta på färg<br>ΔE i CIELAB"]
   B --> C["Produktsida<br>licenskort + förhandsvisning"]
-  C --> D["Varukorg<br>samtycke digital leverans"]
+  S --> C
+  C --> M["Minivarukorg"]
+  M --> D["Varukorg<br>samtycke digital leverans"]
   D --> E["Shopify-kassa"]
   E -->|orders/paid| F["13jel Studio"]
   F --> G["Licensnycklar<br>Supabase"]
@@ -71,16 +74,18 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   └── custom-pixel.js ★          Kopia av Custom Pixel i Shopify (laddas inte upp)
 ├── assets/
 │   ├── 13jel.css ★                Designvariabler, bas, komponenter och textstil (.jel-rte)
+│   ├── favicon.png ★              Egen ikon
 │   ├── jel-analytics.js ★         Samtycke, add_to_cart och begin_checkout
+│   ├── jel-cart-drawer.js ★       Custom element för minivarukorgen
+│   ├── jel-color-search.js ★      Custom element för sök på färg (CIELAB)
 │   ├── jel-pattern-preview.js ★   Custom element för förhandsvisningen
-│   ├── jel-color-search.js ★
 │   ├── critical.css ✎             Temafärger borttagna
 │   └── icon-*.svg ·
 ├── config/ ·
 ├── docs/
 │   └── screenshots/ ★
 ├── layout/
-│   ├── theme.liquid ✎             Typsnitt, egen CSS, GTM och dataLayer
+│   ├── theme.liquid ✎             Typsnitt, favicon, egen CSS, GTM, strukturerad data, minivarukorg och dataLayer
 │   └── password.liquid ✎          GTM
 ├── locales/ ·
 ├── sections/
@@ -96,6 +101,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-pattern-preview.liquid ★
 │   ├── jel-related-patterns.liquid ★
 │   ├── jel-cart.liquid ★
+│   ├── jel-cart-drawer.liquid ★
 │   ├── jel-color-search.liquid ★
 │   ├── page.liquid ✎              Textsidor (licenser, villkor, om, FAQ, kontakt)
 │   ├── 404.liquid ✎               Felsida med valbara mönsterförslag
@@ -109,6 +115,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-family-color.liquid ★
 │   ├── jel-gtm-head.liquid ★
 │   ├── jel-datalayer.liquid ★
+│   ├── jel-structured-data.liquid ★
 │   ├── css-variables.liquid ·
 │   ├── image.liquid ·
 │   └── meta-tags.liquid ·
@@ -122,11 +129,10 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── index.json ✎               Hero + utvalda mönster
 │   ├── list-collections.json ·    Använder collections.liquid
 │   ├── page.json ·                Använder page.liquid
+│   ├── page.color-search.json ★   Sidan Hitta på färg
 │   ├── password.json ·
 │   ├── product.json ✎             Produkt, palett, förhandsvisning, liknande mönster
-│   ├── search.json ·              Använder search.liquid
-│   ├── page.color-search.json ★
-│   └── (övriga mallar) ·
+│   └── search.json ·              Använder search.liquid
 ├── .shopifyignore ★
 └── README.md ★
 ```
@@ -138,13 +144,14 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `header.liquid` | Alla sidor | Fast i toppen vid scroll, logga, meny, konto, varukorg med antal och mobilmeny utan JS (`<details>`) |
 | `footer.liquid` | Alla sidor | Slogan, meny, betalikoner |
 | `jel-hero.liquid` | Startsida | Eget mönster tilat som bakgrund, med justerbar rutstorlek i editorn |
-| `jel-featured-patterns.liquid` | Startsida, produktsida | Rutnät med valfri kollektion |
+| `jel-featured-patterns.liquid` | Startsida | Rutnät med valfri kollektion |
 | `jel-collection.liquid` | Kollektioner | Motivfilter (taggar), **färgfilter** (Search & Discovery-filter på metafält), sortering på svenska och sidnumrering |
-| `jel-product.liquid` | Produkt | Licenser som klickbara kort (radioknappar, ingen JS), licenstexter redigerbara i editorn |
+| `jel-product.liquid` | Produkt | Licenser som klickbara kort (radioknappar), utfällbar licensjämförelse, klickbara miniatyrbilder och licenstexter redigerbara i editorn |
 | `jel-palette.liquid` | Produkt | Mönstrets färgpalett från metafält – klicka för att kopiera hex-kod |
 | `jel-pattern-preview.liquid` | Produkt | Mönstret på olika ytor (platt, kudde, tapet, mobilskal) med skalreglage – custom element i `assets/jel-pattern-preview.js` |
-| `jel-cart.liquid` | Varukorg | Licens per rad, sammanfattning och obligatoriskt **samtycke till digital leverans** som sparas som orderattribut |
 | `jel-related-patterns.liquid` | Produkt | Liknande mönster rankade efter gemensamma taggar (2 p) och färgfamiljer (1 p) |
+| `jel-cart.liquid` | Varukorg | Licens per rad, sammanfattning och obligatoriskt **samtycke till digital leverans** som sparas som orderattribut |
+| `jel-cart-drawer.liquid` | Alla sidor | Minivarukorg (`<dialog>`) via Cart AJAX API och Section Rendering API. Stoppar dubbletter av samma licens |
 | `jel-color-search.liquid` | Hitta på färg | Sök mönster på färg (väljare, hex, pipett, snabbval). Jämför mot alla palettfärger med ΔE i CIELAB |
 | `page.liquid` | Textsidor | Läsvänlig kolumn med stil för rubriker, listor och tabeller, plus valfri knapp |
 | `404.liquid` | Felsida | Vänligt felmeddelande och mönsterförslag som väljs i editorn |
@@ -159,17 +166,27 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `snippets/jel-family-color.liquid` | Representativ färg per färgfamilj |
 | `snippets/jel-gtm-head.liquid` | GTM + Consent Mode v2 |
 | `snippets/jel-datalayer.liquid` | E-handelsdata till `dataLayer` |
-| `assets/13jel.css` | Designvariabler, typografi, knappar, kort och rutnät |
+| `snippets/jel-structured-data.liquid` | Strukturerad data (schema.org) för produkter och startsida |
+| `assets/13jel.css` | Designvariabler, typografi, knappar, kort, rutnät och textstil |
 | `assets/jel-analytics.js` | Samtycke och klickhändelser |
+| `assets/jel-cart-drawer.js` | Lägg till och ta bort utan omladdning, uppdaterar antalet i headern |
+| `assets/jel-color-search.js` | Färgomvandling sRGB → CIELAB och rankning av mönster |
+| `assets/jel-pattern-preview.js` | Ytor och skala i mönsterförhandsvisningen |
 
 ### Metafält
 
 | Metafält | Typ | Sätts av | Används till |
 |---|---|---|---|
-| `product.custom.palette` | Lista med färger | Appens batch-verktyg | Färgrutor på kort och produktsida |
+| `product.custom.palette` | Lista med färger | Appens batch-verktyg | Färgrutor på kort och produktsida, sök på färg |
 | `product.custom.dominant_color` | Färg | Appens batch-verktyg | – |
-| `product.custom.color_families` | Lista med text | Appens batch-verktyg | Färgfilter på kollektionssidan |
+| `product.custom.color_families` | Lista med text | Appens batch-verktyg | Färgfilter, liknande mönster och strukturerad data |
 | `order.custom.licenses` | JSON | Appens webhook | Licensnycklar och nedladdningslänkar på ordern i admin |
+
+## SEO
+
+- Produktsidor har strukturerad data (`schema.org/Product`) med pris per licens, tillgänglighet, bild och färger
+- Startsidan har `Organization` och `WebSite` med sökfunktion
+- Egen favicon och delningsbild för sociala medier
 
 ## Analys
 
@@ -179,9 +196,9 @@ GA4 är implementerat via GTM. Ingen spårning sker innan besökaren har godkän
 |---|---|---|
 | `view_item_list` | Kollektion | `jel-datalayer.liquid` |
 | `view_item` | Produkt | `jel-datalayer.liquid` |
-| `add_to_cart` | Produkt | `jel-analytics.js` – väntar på GTM innan formuläret skickas |
+| `add_to_cart` | Produkt | `jel-analytics.js` – via händelsen `jel:cart-added` från minivarukorgen |
 | `view_cart` | Varukorg | `jel-datalayer.liquid` |
-| `begin_checkout` | Varukorg | `jel-analytics.js` |
+| `begin_checkout` | Varukorg | `jel-analytics.js` – väntar på GTM innan formuläret skickas |
 | `purchase` | Kassa | Custom Pixel (`analytics/custom-pixel.js`) som laddar samma GTM-container |
 
 **GTM-konfiguration:** Google-tagg (utlöses vid initiering, utom i pixeln) och en GA4-händelsetagg för alla e-handelshändelser, med e-handelsdata från datalagret.
@@ -190,14 +207,14 @@ GA4 är implementerat via GTM. Ingen spårning sker innan besökaren har godkän
 |---|---|
 | ![Google Tag Assistant](docs/screenshots/google-tag-assistant.png) | ![GA4 Realtid](docs/screenshots/google-analytics.png) |
 
->Besökare med annonsblockerare eller webbläsare med inbyggt spårningsskydd (t.ex. Brave) blockerar av rutin GTM och syns inte i GA4. 
+> Besökare med annonsblockerare eller webbläsare med inbyggt spårningsskydd (t.ex. Brave) blockerar GTM och syns inte i GA4.
 
 ## Köra lokalt
 
 Kräver [Shopify CLI](https://shopify.dev/docs/api/shopify-cli).
 
 ```bash
-git clone https://github.com/[användarnamn]/13jel-theme.git
+git clone https://github.com/13jel/13jel-theme.git
 cd 13jel-theme
 shopify theme dev --store 13jel --theme-editor-sync
 ```
@@ -219,6 +236,10 @@ shopify theme push --live
 | Produktsida | Mönsterförhandsvisning |
 |---|---|
 | ![Produkt](docs/screenshots/produkt.png) | ![Förhandsvisning](docs/screenshots/forhandsvisning.png) |
+
+| Minivarukorg | Hitta på färg |
+|---|---|
+| ![Minivarukorg](docs/screenshots/minivarukorg.png) | ![Hitta på färg](docs/screenshots/fargsok.png) |
 
 | Varukorg | Order i admin |
 |---|---|
