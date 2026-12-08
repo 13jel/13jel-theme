@@ -35,6 +35,21 @@ document.addEventListener('visitorConsentCollected', jelUpdateConsent);
 
 /* ---------- 2. Klickhändelser ---------- */
 
+function pushAddToCart(variantId) {
+  const item = window.jelVariants?.[variantId];
+  if (!item) return;
+
+  dataLayer.push({ ecommerce: null });
+  dataLayer.push({
+    event: 'add_to_cart',
+    ecommerce: {
+      currency: window.jelCurrency,
+      value: item.price,
+      items: [{ ...item, quantity: 1 }],
+    },
+  });
+}
+
 /**
  * Pushar en händelse och kör callback när GTM är klar,
  * eller efter max 800 ms om GTM är blockerat.
@@ -52,19 +67,26 @@ function jelPushThen(payload, callback) {
   setTimeout(finish, 800);
 }
 
+// Minicarten lägger till utan att ladda om sidan och meddelar när det är klart
+document.addEventListener('jel:cart-added', (event) => {
+  pushAddToCart(event.detail.variantId);
+});
+
 document.addEventListener('submit', (event) => {
   const form = event.target;
   if (form.dataset.jelTracked) return;
 
-  // Lägg i varukorgen (produktsidan)
+  // Lägg i varukorgen utan minicart (t.ex. om JavaScript för minicarten saknas)
   if (form.matches('.jel-license-form') && window.jelVariants) {
+    if (customElements.get('jel-cart-drawer')) return; // minicarten sköter det
+
     const id = form.querySelector('input[name="id"]:checked, input[type="hidden"][name="id"]')?.value;
-    const item = window.jelVariants[id];
-    if (!item) return;
+    if (!window.jelVariants[id]) return;
 
     event.preventDefault();
     form.dataset.jelTracked = 'true';
 
+    const item = window.jelVariants[id];
     jelPushThen(
       {
         event: 'add_to_cart',
@@ -78,7 +100,7 @@ document.addEventListener('submit', (event) => {
     );
   }
 
-  // Till kassan (varukorgen)
+  // Till kassan (varukorgssidan)
   if (form.matches('.jel-cart') && window.jelCartItems) {
     event.preventDefault();
     form.dataset.jelTracked = 'true';

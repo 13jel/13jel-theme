@@ -47,6 +47,10 @@
 
     {% sections 'footer-group' %}
 
+    {% # Minivarukorg %}
+    {% section 'jel-cart-drawer' %}
+    <script src="{{ 'jel-cart-drawer.js' | asset_url }}" defer></script>
+
     {% # E-handelshändelser till GTM %}
     {% render 'jel-datalayer' %}
   </body>
