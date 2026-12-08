@@ -10,7 +10,7 @@ Projektet består av två delar:
 | Del | Repo | Beskrivning |
 |---|---|---|
 | **Tema** | `13jel-theme` (det här repot) | Eget Shopify-tema byggt från grunden på Skeleton |
-| **App** | [`13jel-studio`](https://github.com/13jel/13jel-studio) | Node/Express-app med digital leverans, färgpalettmotor, batch-verktyg och loggning |
+| **App** | [`13jel-studio`](https://github.com/13jel/13jel-studio) | Node/Express-app med digital leverans, färgpalettmotor, batch-verktyg, recensioner, statistik och loggning |
 
 ## Länkar
 
@@ -18,6 +18,8 @@ Projektet består av två delar:
 |---|---|
 | Butik | https://13jel.myshopify.com (lösenord: `loldow`) |
 | App – batch | https://13jel-studio.vercel.app/batch |
+| App – statistik | https://13jel-studio.vercel.app/stats |
+| App – recensioner | https://13jel-studio.vercel.app/reviews |
 | App – logg | https://13jel-studio.vercel.app/logs |
 | Inloggning app | Skickas separat i inlämningen |
 
@@ -29,16 +31,16 @@ Projektet består av två delar:
 |---|---|
 | Val av e-handelsplattform | Shopify |
 | Produkter administreras i plattformens admin | 12 mönster med licensvarianter, SKU:er, taggar, automatiska och manuella kollektioner och metafält – allt i Shopify admin |
-| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, mönsterförhandsvisning, färgpalett, liknande mönster och sök på färg. Textsidor, sök, 404 och kollektionslistan är omgjorda. Allt redigerbart i temaeditorn |
+| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, mönsterförhandsvisning, färgpalett, recensioner, liknande mönster och sök på färg. Textsidor, sök, 404 och kollektionslistan är omgjorda. Allt redigerbart i temaeditorn |
 | Google Analytics via Google Tag Manager | GTM i `theme.liquid` med Consent Mode v2, e-handelshändelser via `dataLayer` och köp via Custom Pixel i kassan. Se [Analys](#analys) |
-| Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Plus färgpalett som räknas fram ur mönsterbilden och används i butikens färgfilter, färgsök och liknande mönster |
+| Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Färgpalett som räknas fram ur mönsterbilden och används i färgfilter, färgsök och liknande mönster. Recensioner från verifierade köpare som synkas till produktens metafält |
 | Deployat | Temat är publicerat i butiken, appen ligger på Vercel och deployas automatiskt vid push till `main` |
 
 ### Betyg VG
 
 | Krav | Uppfyllt genom |
 |---|---|
-| Loggning av allt funktionaliteten gör, kontrollerbar på egen URL | `/logs` i appen: varje webhook, licens, leverans, mejl, nedladdning och batchändring loggas med tid, källa, status, mål, meddelande samt **före- och eftervärden**. Filter, sök, sidnumrering och gruppering per batch |
+| Loggning av allt funktionaliteten gör, kontrollerbar på egen URL | `/logs` i appen: varje webhook, licens, leverans, mejl, nedladdning, recension och batchändring loggas med tid, källa, status, mål, meddelande samt **före- och eftervärden**. Filter, sök, sidnumrering och gruppering per batch |
 | Batch-funktionalitet där administratören väljer vilka delar som justeras och hur | `/batch` i appen: välj mönster (filter, välj alla), välj åtgärd och hur den ska köras, **förhandsgranska före/efter**, bekräfta. Åtgärder: ändra pris per licenstyp (procent/kronor/fast pris, avrundning), taggar, kollektioner (lägg till/ta bort/flytta), status och färgpalett |
 
 ## Köpflödet
@@ -58,6 +60,8 @@ flowchart LR
   H --> I["Order levererad"]
   I --> J["Mejl till kund"]
   J --> K["/download/nyckel<br>max 5 ggr, 30 dagar"]
+  K --> L["Recensionsförfrågan<br>efter 3 dagar"]
+  L --> R["Granskas i appen<br>stjärnor på produktsidan"]
 ```
 
 ## Temat
@@ -73,7 +77,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 ├── analytics/
 │   └── custom-pixel.js ★          Kopia av Custom Pixel i Shopify (laddas inte upp)
 ├── assets/
-│   ├── 13jel.css ★                Designvariabler, bas, komponenter och textstil (.jel-rte)
+│   ├── 13jel.css ★                Designvariabler, bas, komponenter, stjärnbetyg och textstil (.jel-rte)
 │   ├── favicon.png ★              Egen ikon
 │   ├── jel-analytics.js ★         Samtycke, add_to_cart och begin_checkout
 │   ├── jel-cart-drawer.js ★       Custom element för minivarukorgen
@@ -99,6 +103,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-product.liquid ★
 │   ├── jel-palette.liquid ★
 │   ├── jel-pattern-preview.liquid ★
+│   ├── jel-reviews.liquid ★
 │   ├── jel-related-patterns.liquid ★
 │   ├── jel-cart.liquid ★
 │   ├── jel-cart-drawer.liquid ★
@@ -112,6 +117,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   └── password.liquid ·
 ├── snippets/
 │   ├── jel-product-card.liquid ★
+│   ├── jel-stars.liquid ★
 │   ├── jel-family-color.liquid ★
 │   ├── jel-gtm-head.liquid ★
 │   ├── jel-datalayer.liquid ★
@@ -131,7 +137,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── page.json ·                Använder page.liquid
 │   ├── page.color-search.json ★   Sidan Hitta på färg
 │   ├── password.json ·
-│   ├── product.json ✎             Produkt, palett, förhandsvisning, liknande mönster
+│   ├── product.json ✎             Produkt, palett, förhandsvisning, recensioner, liknande mönster
 │   └── search.json ·              Använder search.liquid
 ├── .shopifyignore ★
 └── README.md ★
@@ -146,9 +152,10 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `jel-hero.liquid` | Startsida | Eget mönster tilat som bakgrund, med justerbar rutstorlek i editorn |
 | `jel-featured-patterns.liquid` | Startsida | Rutnät med valfri kollektion |
 | `jel-collection.liquid` | Kollektioner | Motivfilter (taggar), **färgfilter** (Search & Discovery-filter på metafält), sortering på svenska och sidnumrering |
-| `jel-product.liquid` | Produkt | Licenser som klickbara kort (radioknappar), utfällbar licensjämförelse, klickbara miniatyrbilder och licenstexter redigerbara i editorn |
+| `jel-product.liquid` | Produkt | Stjärnbetyg som länkar till recensionerna, licenser som klickbara kort (radioknappar), utfällbar licensjämförelse, klickbara miniatyrbilder och licenstexter redigerbara i editorn |
 | `jel-palette.liquid` | Produkt | Mönstrets färgpalett från metafält – klicka för att kopiera hex-kod |
 | `jel-pattern-preview.liquid` | Produkt | Mönstret på olika ytor (platt, kudde, tapet, mobilskal) med skalreglage – custom element i `assets/jel-pattern-preview.js` |
+| `jel-reviews.liquid` | Produkt | Snittbetyg och de senaste recensionerna från verifierade köpare, läses från metafält |
 | `jel-related-patterns.liquid` | Produkt | Liknande mönster rankade efter gemensamma taggar (2 p) och färgfamiljer (1 p) |
 | `jel-cart.liquid` | Varukorg | Licens per rad, sammanfattning och obligatoriskt **samtycke till digital leverans** som sparas som orderattribut |
 | `jel-cart-drawer.liquid` | Alla sidor | Minivarukorg (`<dialog>`) via Cart AJAX API och Section Rendering API. Stoppar dubbletter av samma licens |
@@ -162,12 +169,13 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 
 | Fil | Innehåll |
 |---|---|
-| `snippets/jel-product-card.liquid` | Återanvänt produktkort med färgrutor |
+| `snippets/jel-product-card.liquid` | Återanvänt produktkort med stjärnbetyg och färgrutor |
+| `snippets/jel-stars.liquid` | Stjärnbetyg med halva stjärnor och uppläst betyg för skärmläsare |
 | `snippets/jel-family-color.liquid` | Representativ färg per färgfamilj |
 | `snippets/jel-gtm-head.liquid` | GTM + Consent Mode v2 |
 | `snippets/jel-datalayer.liquid` | E-handelsdata till `dataLayer` |
 | `snippets/jel-structured-data.liquid` | Strukturerad data (schema.org) för produkter och startsida |
-| `assets/13jel.css` | Designvariabler, typografi, knappar, kort, rutnät och textstil |
+| `assets/13jel.css` | Designvariabler, typografi, knappar, kort, rutnät, stjärnbetyg och textstil |
 | `assets/jel-analytics.js` | Samtycke och klickhändelser |
 | `assets/jel-cart-drawer.js` | Lägg till och ta bort utan omladdning, uppdaterar antalet i headern |
 | `assets/jel-color-search.js` | Färgomvandling sRGB → CIELAB och rankning av mönster |
@@ -177,15 +185,19 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 
 | Metafält | Typ | Sätts av | Används till |
 |---|---|---|---|
-| `product.custom.palette` | Lista med färger | Appens batch-verktyg | Färgrutor på kort och produktsida, sök på färg |
+| `product.custom.palette` | Lista med färger | Appen (webhook och batch) | Färgrutor på kort och produktsida, sök på färg |
 | `product.custom.palette_source` | Text | Appen | Media-id för bilden paletten räknades fram från |
-| `product.custom.dominant_color` | Färg | Appens batch-verktyg | – |
-| `product.custom.color_families` | Lista med text | Appens batch-verktyg | Färgfilter, liknande mönster och strukturerad data |
+| `product.custom.dominant_color` | Färg | Appen (webhook och batch) | – |
+| `product.custom.color_families` | Lista med text | Appen (webhook och batch) | Färgfilter, liknande mönster och strukturerad data |
+| `product.reviews.rating` | Betyg (1–5) | Appen vid godkänd recension | Stjärnor på kort och produktsida, strukturerad data |
+| `product.reviews.rating_count` | Heltal | Appen vid godkänd recension | Antal recensioner |
+| `product.custom.reviews` | JSON | Appen vid godkänd recension | De 10 senaste recensionerna |
 | `order.custom.licenses` | JSON | Appens webhook | Licensnycklar och nedladdningslänkar på ordern i admin |
 
 ## SEO
 
 - Produktsidor har strukturerad data (`schema.org/Product`) med pris per licens, tillgänglighet, bild och färger
+- Betyg och recensioner (`AggregateRating`, `Review`) när mönstret har recensioner
 - Startsidan har `Organization` och `WebSite` med sökfunktion
 - Egen favicon och delningsbild för sociala medier
 
@@ -238,10 +250,14 @@ shopify theme push --live
 |---|---|
 | ![Produkt](docs/screenshots/produkt.png) | ![Förhandsvisning](docs/screenshots/forhandsvisning.png) |
 
-| Minivarukorg | Hitta på färg |
+| Recensioner | Hitta på färg |
 |---|---|
-| ![Minivarukorg](docs/screenshots/minivarukorg.png) | ![Hitta på färg](docs/screenshots/fargsok.png) |
+| ![Recensioner](docs/screenshots/recensioner-butik.png) | ![Sök på färg](docs/screenshots/fargsok.png) |
 
-| Varukorg | Order i admin |
+| Minivarukorg | Varukorg |
 |---|---|
-| ![Varukorg](docs/screenshots/varukorg.png) | ![Order](docs/screenshots/order-admin.png) |
+| ![Minivarukorg](docs/screenshots/minivarukorg.png) | ![Varukorg](docs/screenshots/varukorg.png) |
+
+| Order i admin | |
+|---|---|
+| ![Order](docs/screenshots/order-admin.png) | |
