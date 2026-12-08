@@ -2,6 +2,8 @@
 
 /* ---------- Designvariabler ---------- */
 :root {
+  color-scheme: light;
+
   /* Färger */
   --jel-paper: #f3e9d8;        /* bakgrund, kraftpapper ljust */
   --jel-paper-dark: #e6d5b8;   /* kort, sektioner */
@@ -30,10 +32,10 @@
   --jel-header-height: 5rem;
 }
 
+/* ---------- Bas ---------- */
 html {
   scroll-padding-top: calc(var(--jel-header-height) + var(--jel-space-s));
 }
-/* ---------- Bas ---------- */
 
 body {
   margin: 0;
@@ -42,6 +44,12 @@ body {
   font-family: var(--jel-font-body);
   font-size: 1.0625rem;
   line-height: 1.6;
+}
+
+/* Element med attributet hidden ska alltid vara dolda,
+   även om en klass ger dem display: flex/grid/inline-block */
+[hidden] {
+  display: none !important;
 }
 
 h1,
@@ -139,6 +147,8 @@ a.jel-product-card:hover {
 }
 
 .jel-product-card__image {
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 1 / 1;
   border-bottom: var(--jel-border);
   background: var(--jel-white);
@@ -326,10 +336,6 @@ a.jel-product-card:hover {
 /* =========================================
    Mörkt läge
    ========================================= */
-:root {
-  color-scheme: light;
-}
-
 html[data-theme='dark'] {
   color-scheme: dark;
   --jel-paper: #221d19;
@@ -505,11 +511,6 @@ html[data-theme='dark'] .jel-theme-toggle__moon {
 .jel-product-card-wrap {
   position: relative;
   height: 100%;
-}
-
-.jel-product-card__image {
-  position: relative;
-  overflow: hidden;
 }
 
 /* Mönstret tilat i 2 × 2 rutor ovanpå bilden */
