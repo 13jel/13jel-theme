@@ -1,18 +1,24 @@
 {%- liquid
   assign featured = section.settings.collection
   if featured == blank
-    assign featured = collections.all
+    assign featured = collections['all']
+  endif
+
+  if section.settings.order == 'newest'
+    assign products = featured.products | sort: 'published_at' | reverse
+  else
+    assign products = featured.products
   endif
 -%}
 
 <div class="jel-featured">
   <div class="jel-featured__header">
     <h2>{{ section.settings.heading }}</h2>
-    <a href="{{ featured.url }}">Se alla mönster →</a>
+    <a href="{{ featured.url }}{% if section.settings.order == 'newest' %}?sort_by=created-descending{% endif %}">Se alla mönster →</a>
   </div>
 
   <ul class="jel-grid">
-    {% for product in featured.products limit: section.settings.limit %}
+    {% for product in products limit: section.settings.limit %}
       <li>{% render 'jel-product-card', product: product %}</li>
     {% else %}
       {% for i in (1..4) %}
@@ -55,6 +61,16 @@
       "type": "collection",
       "id": "collection",
       "label": "Kollektion (tom = alla mönster)"
+    },
+    {
+      "type": "select",
+      "id": "order",
+      "label": "Ordning",
+      "options": [
+        { "value": "newest", "label": "Senast publicerade först" },
+        { "value": "collection", "label": "Kollektionens egen ordning" }
+      ],
+      "default": "newest"
     },
     {
       "type": "range",
