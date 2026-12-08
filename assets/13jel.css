@@ -650,3 +650,66 @@ html[data-theme='dark'] .jel-theme-toggle__moon {
     animation: none;
   }
 }
+
+/* =========================================
+   Vinterläge
+   ========================================= */
+
+/* Snöfall – under headern (z-index 50), över innehållet */
+.jel-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.jel-snow span {
+  position: absolute;
+  top: 0;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    0 0 1px rgba(43, 36, 32, 0.6),
+    0 0 4px rgba(43, 36, 32, 0.25);
+  animation-name: jel-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes jel-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  50% {
+    transform: translate3d(var(--sway, 20px), 50vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 110vh, 0);
+  }
+}
+
+/* Snö som hänger från headerns underkant */
+html.is-winter .jel-header {
+  position: relative;
+}
+
+html.is-winter .jel-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -13px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 11px -3px, #fff 10px, transparent 11px) repeat-x;
+  background-size: 22px 14px;
+  filter: drop-shadow(0 2px 0 var(--jel-ink));
+  pointer-events: none;
+}
+
+/* Knappen för snöfall – samma stil som knappen för läge */
+.jel-snow-toggle[aria-pressed='false'] {
+  opacity: 0.45;
+}

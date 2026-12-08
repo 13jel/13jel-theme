@@ -1,0 +1,94 @@
+{%- comment -%}
+  Vinterläge: snöfall och snö på headern.
+  mode: 'auto' (1 dec – 6 jan), 'on' eller 'off' – från headerns inställningar.
+  Datumet kontrolleras i webbläsaren, så Shopifys sidcache påverkar inte.
+{%- endcomment -%}
+
+<button
+  type="button"
+  class="jel-theme-toggle jel-snow-toggle"
+  aria-pressed="true"
+  aria-label="Stäng av snöfall"
+  hidden
+>
+  <span aria-hidden="true">❄</span>
+</button>
+<script>
+  (() => {
+    const MODE = {{ mode | default: 'auto' | json }};
+    const FLAKES = 36;
+    const button = document.currentScript.previousElementSibling;
+
+    const today = new Date();
+    const inSeason = today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6);
+    const active = MODE === 'on' || (MODE === 'auto' && inSeason);
+    if (!active) return;
+
+    document.documentElement.classList.add('is-winter');
+
+    // Inget snöfall för den som valt minskade animationer – bara snön på headern
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    button.hidden = false;
+    let layer = null;
+
+    const getPreference = () => {
+      try {
+        return localStorage.getItem('jel-snow');
+      } catch {
+        return null;
+      }
+    };
+
+    const setPreference = (value) => {
+      try {
+        localStorage.setItem('jel-snow', value);
+      } catch {}
+    };
+
+    function start() {
+      if (layer) return;
+
+      layer = document.createElement('div');
+      layer.className = 'jel-snow';
+      layer.setAttribute('aria-hidden', 'true');
+
+      for (let i = 0; i < FLAKES; i++) {
+        const flake = document.createElement('span');
+        const duration = 8 + Math.random() * 10;
+
+        flake.textContent = Math.random() < 0.3 ? '❄' : '•';
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.fontSize = `${6 + Math.random() * 12}px`;
+        flake.style.opacity = String(0.5 + Math.random() * 0.5);
+        flake.style.animationDuration = `${duration}s`;
+        // Negativ fördröjning = flingorna är redan på väg ner när sidan laddas
+        flake.style.animationDelay = `${-Math.random() * duration}s`;
+        flake.style.setProperty('--sway', `${Math.random() * 60 - 30}px`);
+
+        layer.appendChild(flake);
+      }
+
+      document.body.appendChild(layer);
+    }
+
+    function stop() {
+      layer?.remove();
+      layer = null;
+    }
+
+    function update() {
+      const on = getPreference() !== 'off';
+      on ? start() : stop();
+      button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-label', on ? 'Stäng av snöfall' : 'Slå på snöfall');
+    }
+
+    button.addEventListener('click', () => {
+      setPreference(getPreference() === 'off' ? 'on' : 'off');
+      update();
+    });
+
+    update();
+  })();
+</script>

@@ -18,6 +18,7 @@
     </nav>
 
     <div class="jel-header__icons">
+      {% render 'jel-winter', mode: section.settings.winter_mode %}
       {% render 'jel-theme-toggle' %}
       <a href="/pages/onskelista" class="jel-header__icon jel-header__wishlist" aria-label="Önskelista">
         <span class="jel-header__heart" aria-hidden="true">♡</span>
@@ -230,6 +231,21 @@
       "id": "menu",
       "label": "t:labels.menu",
       "default": "main-menu"
+    },
+    {
+      "type": "header",
+      "content": "Vinterläge"
+    },
+    {
+      "type": "select",
+      "id": "winter_mode",
+      "label": "Snöfall",
+      "options": [
+        { "value": "auto", "label": "Automatiskt (1 dec – 6 jan)" },
+        { "value": "on", "label": "Alltid på" },
+        { "value": "off", "label": "Av" }
+      ],
+      "default": "auto"
     }
   ]
 }
