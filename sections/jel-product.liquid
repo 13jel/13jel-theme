@@ -48,6 +48,14 @@
 
     <h1>{{ product.title }}</h1>
 
+    {%- assign review_count = product.metafields.reviews.rating_count.value | default: 0 -%}
+    {% if review_count > 0 %}
+      <a href="#reviews" class="jel-product__rating">
+        {% render 'jel-stars', rating: product.metafields.reviews.rating.value.rating %}
+        <span>{{ review_count }} {% if review_count == 1 %}recension{% else %}recensioner{% endif %}</span>
+      </a>
+    {% endif %}
+
     {% if product.description != blank %}
       <div class="jel-product__description">{{ product.description }}</div>
     {% endif %}

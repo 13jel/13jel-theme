@@ -271,3 +271,54 @@ a.jel-product-card:hover {
   border: var(--jel-border);
   border-radius: var(--jel-radius);
 }
+
+/* ---------- Stjärnbetyg ---------- */
+.jel-stars {
+  position: relative;
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.jel-stars__base {
+  color: #d9c8a9;
+}
+
+.jel-stars__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  color: var(--jel-accent);
+}
+
+.jel-stars--large {
+  font-size: 1.6rem;
+}
+
+.jel-stars__count {
+  margin-left: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--jel-ink-soft);
+  vertical-align: middle;
+}
+
+.jel-product-card__rating {
+  margin-bottom: 0.25rem;
+}
+
+.jel-product__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: var(--jel-space-s);
+  color: var(--jel-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.jel-product__rating:hover span {
+  text-decoration: underline;
+}

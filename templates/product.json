@@ -12,10 +12,14 @@
       "type": "jel-pattern-preview",
       "settings": {}
     },
+    "reviews": {
+      "type": "jel-reviews",
+      "settings": {}
+    },
     "related": {
       "type": "jel-related-patterns",
       "settings": {}
     }
   },
-  "order": ["main", "palette", "preview", "related"]
+  "order": ["main", "palette", "preview", "reviews", "related"]
 }

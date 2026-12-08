@@ -7,7 +7,10 @@
 {% endcomment %}
 
 {%- if product != blank -%}
-  {%- assign palette = product.metafields.custom.palette.value -%}
+  {%- liquid
+    assign palette = product.metafields.custom.palette.value
+    assign review_count = product.metafields.reviews.rating_count.value | default: 0
+  -%}
 
   <a href="{{ product.url }}" class="jel-product-card">
     <div class="jel-product-card__image">
@@ -28,6 +31,13 @@
 
     <div class="jel-product-card__info">
       <h3>{{ product.title }}</h3>
+
+      {% if review_count > 0 %}
+        <div class="jel-product-card__rating">
+          {% render 'jel-stars', rating: product.metafields.reviews.rating.value.rating, count: review_count %}
+        </div>
+      {% endif %}
+
       <p class="jel-product-card__price">
         {% if product.price_varies %}Från {% endif %}
         {{- product.price_min | money -}}
