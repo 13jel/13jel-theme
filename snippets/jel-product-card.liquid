@@ -12,46 +12,64 @@
     assign review_count = product.metafields.reviews.rating_count.value | default: 0
   -%}
 
-  <a href="{{ product.url }}" class="jel-product-card">
-    <div class="jel-product-card__image">
-      {% if product.featured_image %}
-        {{
-          product.featured_image
-          | image_url: width: 600
-          | image_tag:
-            loading: 'lazy',
-            alt: product.title,
-            widths: '300, 450, 600',
-            sizes: '(min-width: 800px) 25vw, 50vw'
-        }}
-      {% else %}
-        {{ 'product-1' | placeholder_svg_tag: 'jel-placeholder' }}
-      {% endif %}
-    </div>
+  <div class="jel-product-card-wrap">
+    <a href="{{ product.url }}" class="jel-product-card">
+      <div
+        class="jel-product-card__image"
+        {% if product.featured_image %}
+          style="--pattern: url('{{ product.featured_image | image_url: width: 400 }}');"
+        {% endif %}
+      >
+        {% if product.featured_image %}
+          {{
+            product.featured_image
+            | image_url: width: 600
+            | image_tag:
+              loading: 'lazy',
+              alt: product.title,
+              widths: '300, 450, 600',
+              sizes: '(min-width: 800px) 25vw, 50vw'
+          }}
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'jel-placeholder' }}
+        {% endif %}
+      </div>
 
-    <div class="jel-product-card__info">
-      <h3>{{ product.title }}</h3>
+      <div class="jel-product-card__info">
+        <h3>{{ product.title }}</h3>
 
-      {% if review_count > 0 %}
-        <div class="jel-product-card__rating">
-          {% render 'jel-stars', rating: product.metafields.reviews.rating.value.rating, count: review_count %}
-        </div>
-      {% endif %}
+        {% if review_count > 0 %}
+          <div class="jel-product-card__rating">
+            {% render 'jel-stars', rating: product.metafields.reviews.rating.value.rating, count: review_count %}
+          </div>
+        {% endif %}
 
-      <p class="jel-product-card__price">
-        {% if product.price_varies %}Från {% endif %}
-        {{- product.price_min | money -}}
-      </p>
+        <p class="jel-product-card__price">
+          {% if product.price_varies %}Från {% endif %}
+          {{- product.price_min | money -}}
+        </p>
 
-      {% if palette != blank %}
-        <span class="jel-swatches" aria-label="Färger i mönstret">
-          {% for color in palette limit: 5 %}
-            <span class="jel-swatches__color" style="background: {{ color }};" title="{{ color }}"></span>
-          {% endfor %}
-        </span>
-      {% endif %}
-    </div>
-  </a>
+        {% if palette != blank %}
+          <span class="jel-swatches" aria-label="Färger i mönstret">
+            {% for color in palette limit: 5 %}
+              <span class="jel-swatches__color" style="background: {{ color }};" title="{{ color }}"></span>
+            {% endfor %}
+          </span>
+        {% endif %}
+      </div>
+    </a>
+
+    <button
+      type="button"
+      class="jel-wish"
+      data-wish-handle="{{ product.handle }}"
+      data-wish-title="{{ product.title | escape }}"
+      aria-pressed="false"
+      aria-label="Spara {{ product.title | escape }} i önskelistan"
+    >
+      <span class="jel-wish__icon" aria-hidden="true"></span>
+    </button>
+  </div>
 {%- else -%}
   <div class="jel-product-card jel-product-card--placeholder">
     <div class="jel-product-card__image">
