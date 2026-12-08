@@ -1,0 +1,172 @@
+<div class="jel-wishlist" data-wishlist>
+  <header class="jel-wishlist__header">
+    <h1>{{ section.settings.heading }}</h1>
+    {% if section.settings.text != blank %}
+      <p>{{ section.settings.text }}</p>
+    {% endif %}
+  </header>
+
+  <p class="jel-wishlist__status" role="status" aria-live="polite" data-wishlist-status></p>
+
+  <ul class="jel-grid" data-wishlist-grid></ul>
+
+  <div class="jel-card jel-wishlist__empty" data-wishlist-empty hidden>
+    <p>{{ section.settings.empty_text }}</p>
+    <a href="{{ routes.all_products_collection_url }}" class="jel-button">Utforska mönster</a>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const root = document.querySelector('[data-wishlist]');
+    if (!root || !window.jelWishlist) return;
+
+    const grid = root.querySelector('[data-wishlist-grid]');
+    const status = root.querySelector('[data-wishlist-status]');
+    const empty = root.querySelector('[data-wishlist-empty]');
+    const shopRoot = window.Shopify?.routes?.root ?? '/';
+    const currency = window.Shopify?.currency?.active ?? 'SEK';
+
+    const escapeHtml = (value) =>
+      String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+    const money = (cents) =>
+      new Intl.NumberFormat('sv-SE', { style: 'currency', currency }).format(cents / 100);
+
+    const imageUrl = (src) => {
+      if (!src) return '';
+      const url = src.startsWith('//') ? `https:${src}` : src;
+      return `${url}${url.includes('?') ? '&' : '?'}width=400`;
+    };
+
+    function card(product) {
+      const image = imageUrl(product.featured_image);
+      return `
+        <li>
+          <div class="jel-product-card-wrap">
+            <a href="${escapeHtml(product.url)}" class="jel-product-card">
+              <div class="jel-product-card__image" style="--pattern: url('${escapeHtml(image)}');">
+                ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(product.title)}" loading="lazy">` : ''}
+              </div>
+              <div class="jel-product-card__info">
+                <h3>${escapeHtml(product.title)}</h3>
+                <p class="jel-product-card__price">${product.price_varies ? 'Från ' : ''}${money(product.price)}</p>
+              </div>
+            </a>
+            <button
+              type="button"
+              class="jel-wish"
+              data-wish-handle="${escapeHtml(product.handle)}"
+              data-wish-title="${escapeHtml(product.title)}"
+              aria-pressed="true"
+            >
+              <span class="jel-wish__icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        </li>`;
+    }
+
+    let rendering = 0;
+
+    async function render() {
+      const run = ++rendering;
+      const handles = window.jelWishlist.read();
+
+      empty.hidden = handles.length > 0;
+
+      if (!handles.length) {
+        grid.innerHTML = '';
+        status.textContent = '';
+        return;
+      }
+
+      status.textContent = 'Hämtar dina mönster…';
+
+      const products = await Promise.all(
+        handles.map((handle) =>
+          fetch(`${shopRoot}products/${encodeURIComponent(handle)}.js`)
+            .then((response) => (response.ok ? response.json() : null))
+            .catch(() => null)
+        )
+      );
+
+      if (run !== rendering) return; // en nyare rendering har startat
+
+      // Ta bort mönster som inte längre finns i butiken
+      const missing = handles.filter((_, index) => !products[index]);
+      if (missing.length) {
+        missing.forEach((handle) => window.jelWishlist.remove(handle));
+        return; // remove() utlöser en ny rendering
+      }
+
+      grid.innerHTML = products.map(card).join('');
+      status.textContent = `${products.length} sparade ${products.length === 1 ? 'mönster' : 'mönster'}`;
+      window.jelWishlist.sync();
+    }
+
+    document.addEventListener('jel:wishlist-changed', render);
+    render();
+  });
+</script>
+
+{% stylesheet %}
+  .jel-wishlist {
+    padding-block: var(--jel-space-l);
+  }
+
+  .jel-wishlist__header {
+    max-width: 40rem;
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-wishlist__header p,
+  .jel-wishlist__status {
+    color: var(--jel-ink-soft);
+  }
+
+  .jel-wishlist__status:empty {
+    display: none;
+  }
+
+  .jel-wishlist__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--jel-space-s);
+    max-width: 30rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Önskelista",
+  "enabled_on": {
+    "templates": ["page"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Önskelista"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Mönster du har sparat. Listan finns kvar i den här webbläsaren tills du tar bort dem."
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Text när listan är tom",
+      "default": "Du har inte sparat några mönster än. Tryck på hjärtat på ett mönster för att spara det här."
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Önskelista"
+    }
+  ]
+}
+{% endschema %}

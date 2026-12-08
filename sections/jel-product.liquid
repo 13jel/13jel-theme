@@ -153,6 +153,17 @@
         Lägg i varukorgen
       </button>
 
+      <button
+        type="button"
+        class="jel-wish-button"
+        data-wish-handle="{{ product.handle }}"
+        data-wish-title="{{ product.title | escape }}"
+        aria-pressed="false"
+      >
+        <span class="jel-wish__icon" aria-hidden="true"></span>
+        <span data-wish-text>Spara i önskelistan</span>
+      </button>
+
       {% if section.settings.delivery_info != blank %}
         <p class="jel-product__delivery">{{ section.settings.delivery_info }}</p>
       {% endif %}

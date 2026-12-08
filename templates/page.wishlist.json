@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "jel-wishlist",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

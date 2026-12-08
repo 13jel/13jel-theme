@@ -19,6 +19,10 @@
 
     <div class="jel-header__icons">
       {% render 'jel-theme-toggle' %}
+      <a href="/pages/onskelista" class="jel-header__icon jel-header__wishlist" aria-label="Önskelista">
+        <span class="jel-header__heart" aria-hidden="true">♡</span>
+        <span class="jel-header__count jel-wish-count" hidden>0</span>
+      </a>
       {% if shop.customer_accounts_enabled %}
         <a href="{{ routes.account_url }}" class="jel-header__icon" aria-label="Mitt konto">
           {{ 'icon-account.svg' | inline_asset_content }}
