@@ -178,6 +178,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | Metafält | Typ | Sätts av | Används till |
 |---|---|---|---|
 | `product.custom.palette` | Lista med färger | Appens batch-verktyg | Färgrutor på kort och produktsida, sök på färg |
+| `product.custom.palette_source` | Text | Appen | Media-id för bilden paletten räknades fram från |
 | `product.custom.dominant_color` | Färg | Appens batch-verktyg | – |
 | `product.custom.color_families` | Lista med text | Appens batch-verktyg | Färgfilter, liknande mönster och strukturerad data |
 | `order.custom.licenses` | JSON | Appens webhook | Licensnycklar och nedladdningslänkar på ordern i admin |
