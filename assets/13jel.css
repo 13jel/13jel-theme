@@ -322,3 +322,179 @@ a.jel-product-card:hover {
 .jel-product__rating:hover span {
   text-decoration: underline;
 }
+
+/* =========================================
+   Mörkt läge
+   ========================================= */
+:root {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --jel-paper: #221d19;
+  --jel-paper-dark: #2e2721;
+  --jel-ink: #f1e6d3;
+  --jel-ink-soft: #c4b49e;
+  --jel-accent: #e2805f;
+  --jel-accent-dark: #f0a084;
+  --jel-green: #94bd8e;
+  --jel-white: #1a1613;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    color-scheme: dark;
+    --jel-paper: #221d19;
+    --jel-paper-dark: #2e2721;
+    --jel-ink: #f1e6d3;
+    --jel-ink-soft: #c4b49e;
+    --jel-accent: #e2805f;
+    --jel-accent-dark: #f0a084;
+    --jel-green: #94bd8e;
+    --jel-white: #1a1613;
+  }
+}
+
+/* Footern är mörk i ljust läge – i mörkt läge blir den ännu mörkare istället för ljus */
+html[data-theme='dark'] .jel-footer {
+  background: #141110;
+  color: var(--jel-ink);
+}
+
+html[data-theme='dark'] .jel-footer__logo,
+html[data-theme='dark'] .jel-footer__links a {
+  color: var(--jel-ink);
+}
+
+html[data-theme='dark'] .jel-footer__brand p,
+html[data-theme='dark'] .jel-footer__bottom {
+  color: var(--jel-ink-soft);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .jel-footer {
+    background: #141110;
+    color: var(--jel-ink);
+  }
+
+  html:not([data-theme='light']) .jel-footer__logo,
+  html:not([data-theme='light']) .jel-footer__links a {
+    color: var(--jel-ink);
+  }
+
+  html:not([data-theme='light']) .jel-footer__brand p,
+  html:not([data-theme='light']) .jel-footer__bottom {
+    color: var(--jel-ink-soft);
+  }
+}
+
+/* ---------- Knappen för läge ---------- */
+.jel-theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  background: var(--jel-paper);
+  color: var(--jel-ink);
+  border: 2px solid var(--jel-ink);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.jel-theme-toggle:hover {
+  background: var(--jel-paper-dark);
+}
+
+.jel-theme-toggle:focus-visible {
+  outline: 3px solid var(--jel-green);
+  outline-offset: 2px;
+}
+
+.jel-theme-toggle__sun {
+  display: none;
+}
+
+html[data-theme='dark'] .jel-theme-toggle__sun {
+  display: inline;
+}
+
+html[data-theme='dark'] .jel-theme-toggle__moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .jel-theme-toggle__sun {
+    display: inline;
+  }
+
+  html:not([data-theme='light']) .jel-theme-toggle__moon {
+    display: none;
+  }
+}
+
+/* =========================================
+   Påskägg
+   ========================================= */
+.jel-egg {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.jel-egg img {
+  position: absolute;
+  top: -120px;
+  height: auto;
+  animation-name: jel-egg-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes jel-egg-fall {
+  to {
+    transform: translateY(calc(100vh + 240px)) rotate(var(--spin, 360deg));
+  }
+}
+
+.jel-egg-toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--jel-space-m);
+  z-index: 10000;
+  display: grid;
+  gap: 0.25rem;
+  width: min(26rem, calc(100vw - 2rem));
+  padding: var(--jel-space-s) var(--jel-space-m);
+  background: var(--jel-paper);
+  color: var(--jel-ink);
+  border: var(--jel-border);
+  border-radius: var(--jel-radius);
+  box-shadow: var(--jel-shadow);
+  transform: translateX(-50%);
+  animation: jel-egg-pop 0.35s ease-out;
+}
+
+.jel-egg-toast code {
+  padding: 0.1rem 0.4rem;
+  font-weight: 700;
+  background: var(--jel-paper-dark);
+  border-radius: 6px;
+}
+
+.jel-egg-toast.is-leaving {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+@keyframes jel-egg-pop {
+  from {
+    transform: translate(-50%, 2rem);
+    opacity: 0;
+  }
+}

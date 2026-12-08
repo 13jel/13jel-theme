@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
+    {% # Sparat ljust/mörkt läge – före all CSS så att inget blixtrar %}
+    <script>
+      (() => {
+        try {
+          const theme = localStorage.getItem('jel-theme');
+          if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+        } catch {}
+      })();
+    </script>
+
     {% # Google Tag Manager + samtycke – så tidigt som möjligt %}
     {% render 'jel-gtm-head' %}
 
@@ -53,5 +63,8 @@
 
     {% # E-handelshändelser till GTM %}
     {% render 'jel-datalayer' %}
+
+    {% # 🥚 %}
+    {% render 'jel-easter-egg' %}
   </body>
 </html>
