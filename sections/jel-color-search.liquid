@@ -1,0 +1,229 @@
+{%- assign family_names = 'röd,orange,gul,grön,turkos,blå,lila,rosa,brun,beige,grå,svart,vit' | split: ',' -%}
+
+<jel-color-search class="jel-color-search" data-limit="{{ section.settings.limit }}">
+  <header class="jel-color-search__header">
+    <h1>{{ section.settings.heading }}</h1>
+    {% if section.settings.text != blank %}
+      <p>{{ section.settings.text }}</p>
+    {% endif %}
+  </header>
+
+  <div class="jel-card jel-color-search__controls">
+    <label class="jel-color-search__picker">
+      <input type="color" value="#588157" data-color-input aria-label="Välj färg">
+    </label>
+
+    <label class="jel-color-search__hex">
+      <span>Färgkod</span>
+      <input
+        type="text"
+        value="#588157"
+        maxlength="7"
+        spellcheck="false"
+        autocomplete="off"
+        data-hex-input
+      >
+    </label>
+
+    <button type="button" class="jel-button" data-eyedropper hidden>
+      Plocka färg från skärmen
+    </button>
+  </div>
+
+  <div class="jel-color-search__presets" role="group" aria-label="Snabbval">
+    <span>Snabbval:</span>
+    {% for family in family_names %}
+      {%- capture family_hex -%}{% render 'jel-family-color', family: family %}{%- endcapture -%}
+      <button type="button" data-preset="{{ family_hex | strip }}">
+        <span class="jel-dot" style="background: {{ family_hex | strip }};"></span>
+        {{ family | capitalize }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <p class="jel-color-search__status" role="status" aria-live="polite" data-status></p>
+
+  <ul class="jel-grid" data-results></ul>
+
+  {%- comment -%} Alla mönster med palett som data till skriptet {%- endcomment -%}
+  <script type="application/json" data-patterns>
+    [
+      {%- for p in collections['all'].products -%}
+        {%- assign palette = p.metafields.custom.palette.value -%}
+        {
+          "title": {{ p.title | json }},
+          "url": {{ p.url | json }},
+          "image": {% if p.featured_image %}{{ p.featured_image | image_url: width: 400 | json }}{% else %}null{% endif %},
+          "price": {{ p.price_min | money | json }},
+          "priceVaries": {{ p.price_varies | json }},
+          "palette": [
+            {%- for color in palette -%}
+              {{ color | upcase | json }}{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          ]
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  </script>
+</jel-color-search>
+
+<script src="{{ 'jel-color-search.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  .jel-color-search {
+    display: block;
+    padding-block: var(--jel-space-l);
+  }
+
+  .jel-color-search__header {
+    max-width: 40rem;
+    margin-bottom: var(--jel-space-m);
+  }
+
+  .jel-color-search__header p {
+    color: var(--jel-ink-soft);
+  }
+
+  /* Kontroller */
+  .jel-color-search__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--jel-space-m);
+    margin-bottom: var(--jel-space-s);
+  }
+
+  .jel-color-search__picker input {
+    width: 5rem;
+    height: 5rem;
+    padding: 0;
+    border: var(--jel-border);
+    border-radius: var(--jel-radius);
+    background: none;
+    cursor: pointer;
+  }
+
+  .jel-color-search__picker input::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .jel-color-search__picker input::-webkit-color-swatch {
+    border: 0;
+    border-radius: calc(var(--jel-radius) - 3px);
+  }
+
+  .jel-color-search__hex {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-weight: 700;
+  }
+
+  .jel-color-search__hex input {
+    width: 9rem;
+    padding: 0.6rem 0.8rem;
+    font-family: ui-monospace, monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--jel-white);
+    color: var(--jel-ink);
+    border: var(--jel-border);
+    border-radius: 10px;
+  }
+
+  .jel-color-search__hex input[aria-invalid='true'] {
+    border-color: var(--jel-accent);
+  }
+
+  /* Snabbval */
+  .jel-color-search__presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--jel-space-xs);
+    margin-bottom: var(--jel-space-m);
+    font-weight: 700;
+  }
+
+  .jel-color-search__presets button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.8rem;
+    font: inherit;
+    font-size: 0.9rem;
+    background: var(--jel-paper);
+    color: var(--jel-ink);
+    border: 2px solid var(--jel-ink);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .jel-color-search__presets button:hover {
+    background: var(--jel-paper-dark);
+  }
+
+  .jel-color-search__status {
+    margin-bottom: var(--jel-space-m);
+    color: var(--jel-ink-soft);
+  }
+
+  /* Resultat */
+  .jel-color-search__match {
+    display: inline-block;
+    margin-top: var(--jel-space-xs);
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: var(--jel-ink);
+    color: var(--jel-paper);
+    border-radius: 999px;
+  }
+
+  .jel-swatches__color.is-match {
+    transform: scaleY(1.35);
+    box-shadow: inset 0 0 0 3px var(--jel-ink);
+  }
+
+  .jel-color-search .jel-swatches {
+    overflow: visible;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "13jel Färgsök",
+  "enabled_on": {
+    "templates": ["page"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Rubrik",
+      "default": "Hitta mönster på färg"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Välj en färg, klistra in en färgkod från din grafiska profil eller plocka en färg direkt från skärmen – så visar vi de mönster som passar bäst."
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Antal resultat",
+      "min": 4,
+      "max": 16,
+      "step": 2,
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "13jel Färgsök"
+    }
+  ]
+}
+{% endschema %}

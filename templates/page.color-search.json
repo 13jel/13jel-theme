@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "jel-color-search",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}
