@@ -1,0 +1,41 @@
+{%- comment -%}
+  Knapp för ljust/mörkt läge. Valet sparas i localStorage.
+  Utan sparat val följer temat systemets inställning.
+{%- endcomment -%}
+
+<button
+  type="button"
+  class="jel-theme-toggle"
+  aria-label="Byt till mörkt läge"
+  aria-pressed="false"
+>
+  <span class="jel-theme-toggle__moon" aria-hidden="true">☾</span>
+  <span class="jel-theme-toggle__sun" aria-hidden="true">☀</span>
+</button>
+<script>
+  (() => {
+    const button = document.currentScript.previousElementSibling;
+    const root = document.documentElement;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : media.matches);
+
+    const update = () => {
+      const dark = isDark();
+      button.setAttribute('aria-pressed', String(dark));
+      button.setAttribute('aria-label', dark ? 'Byt till ljust läge' : 'Byt till mörkt läge');
+    };
+
+    button.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('jel-theme', next);
+      } catch {}
+      update();
+    });
+
+    media.addEventListener('change', update);
+    update();
+  })();
+</script>
