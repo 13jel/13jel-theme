@@ -31,9 +31,9 @@ Projektet består av två delar:
 |---|---|
 | Val av e-handelsplattform | Shopify |
 | Produkter administreras i plattformens admin | 12 mönster med licensvarianter, SKU:er, taggar, automatiska och manuella kollektioner och metafält – allt i Shopify admin |
-| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, önskelista, mönsterförhandsvisning, färgpalett, recensioner, liknande mönster och sök på färg. Levande produktkort, ljust och mörkt läge samt vinterläge i december. Textsidor, sök, 404 och kollektionslistan är omgjorda. Allt redigerbart i temaeditorn |
+| Eget tema | Eget tema byggt på Skeleton: egna sektioner för startsida, kollektion, produkt, varukorg, minivarukorg, önskelista, mönsterförhandsvisning, färglägg mönstret själv, färgpalett, recensioner, liknande mönster och sök på färg. Levande produktkort, ljust och mörkt läge samt vinterläge i december. Textsidor, sök, 404 och kollektionslistan är omgjorda. Allt redigerbart i temaeditorn |
 | Google Analytics via Google Tag Manager | GTM i `theme.liquid` med Consent Mode v2, e-handelshändelser via `dataLayer` och köp via Custom Pixel i kassan. Se [Analys](#analys) |
-| Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Färgpalett som räknas fram ur mönsterbilden och används i färgfilter, färgsök och liknande mönster. Recensioner från verifierade köpare som synkas till produktens metafält |
+| Funktionalitet via API eller kod | Appen **13jel Studio**: webhook `orders/paid` → licensnycklar → metafält på ordern → levererad → mejl med säker nedladdningslänk. Färgpalett som räknas fram ur mönsterbilden och används i färgfilter, färgsök, färgläggning och liknande mönster. Recensioner från verifierade köpare som synkas till produktens metafält |
 | Deployat | Temat är publicerat i butiken, appen ligger på Vercel och deployas automatiskt vid push till `main` |
 
 ### Betyg VG
@@ -85,6 +85,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-easter-egg.js ★        🥚
 │   ├── jel-easter-egg.png ★       Egen illustration
 │   ├── jel-pattern-preview.js ★   Custom element för förhandsvisningen
+│   ├── jel-recolor.js ★           Custom element för färgläggning i canvas
 │   ├── jel-wishlist.js ★          Önskelista i localStorage
 │   ├── critical.css ✎             Temafärger borttagna
 │   └── icon-*.svg ·
@@ -106,6 +107,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── jel-product.liquid ★
 │   ├── jel-palette.liquid ★
 │   ├── jel-pattern-preview.liquid ★
+│   ├── jel-recolor.liquid ★
 │   ├── jel-reviews.liquid ★
 │   ├── jel-related-patterns.liquid ★
 │   ├── jel-cart.liquid ★
@@ -145,7 +147,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 │   ├── page.color-search.json ★   Sidan Hitta på färg
 │   ├── page.wishlist.json ★       Sidan Önskelista
 │   ├── password.json ·
-│   ├── product.json ✎             Produkt, palett, förhandsvisning, recensioner, liknande mönster
+│   ├── product.json ✎             Produkt, palett, förhandsvisning, färgläggning, recensioner, liknande mönster
 │   └── search.json ·              Använder search.liquid
 ├── .shopifyignore ★
 └── README.md ★
@@ -163,6 +165,7 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `jel-product.liquid` | Produkt | Stjärnbetyg som länkar till recensionerna, licenser som klickbara kort (radioknappar), utfällbar licensjämförelse, spara i önskelistan, klickbara miniatyrbilder och licenstexter redigerbara i editorn |
 | `jel-palette.liquid` | Produkt | Mönstrets färgpalett från metafält – klicka för att kopiera hex-kod |
 | `jel-pattern-preview.liquid` | Produkt | Mönstret på olika ytor (platt, kudde, tapet, mobilskal) med skalreglage – custom element i `assets/jel-pattern-preview.js` |
+| `jel-recolor.liquid` | Produkt | Färglägg mönstret själv: fem färgväljare, slumpat färgtema, återställ, skalreglage och kopiera färgkoder. Ritas i `<canvas>` |
 | `jel-reviews.liquid` | Produkt | Snittbetyg och de senaste recensionerna från verifierade köpare, läses från metafält |
 | `jel-related-patterns.liquid` | Produkt | Liknande mönster rankade efter gemensamma taggar (2 p) och färgfamiljer (1 p) |
 | `jel-cart.liquid` | Varukorg | Licens per rad, sammanfattning och obligatoriskt **samtycke till digital leverans** som sparas som orderattribut |
@@ -192,17 +195,26 @@ Allt är byggt med egna sektioner och snippets med prefixet `jel-`, så att inge
 | `assets/jel-cart-drawer.js` | Lägg till och ta bort utan omladdning, uppdaterar antalet i headern |
 | `assets/jel-color-search.js` | Färgomvandling sRGB → CIELAB och rankning av mönster |
 | `assets/jel-pattern-preview.js` | Ytor och skala i mönsterförhandsvisningen |
+| `assets/jel-recolor.js` | Kopplar varje pixel till närmaste palettfärg och förskjuter den med färgskillnaden, så att kantutjämning och skuggning följer med |
 | `assets/jel-wishlist.js` | Önskelista i `localStorage`, synk mellan flikar och `add_to_wishlist` till GA4 |
 
 ### Levande produktkort
 
 När man håller musen över ett produktkort, eller tabbar till det, tonar mönstret in tilat i 2 × 2 rutor och glider sakta snett nedåt. Det är ren CSS: rutorna är exakt halva bildens storlek, så när de har glidit en hel ruta är bilden identisk med början och animationen loopar utan skarv – vilket visar att mönstret är sömlöst. Animationen stängs av vid `prefers-reduced-motion`.
 
+### Färglägg mönstret själv
+
+Kunden byter mönstrets palettfärger och ser resultatet tilat direkt på produktsidan. När sidan laddas kopplas varje pixel till närmaste palettfärg (samma idé som k-means i appen). Vid varje ändring **förskjuts** pixlarna med skillnaden mellan gammal och ny färg istället för att bytas ut – så följer kantutjämning, skuggning och textur med. Bilden ritas i `<canvas>` och uppdateras högst en gång per bildruta medan man drar i färgväljaren.
+
+- **Slumpa färgtema** vrider alla färger lika mycket runt färgcirkeln (HSL), så att mönstrets harmoni behålls
+- **Egen färgsättning:** när kunden har ändrat något visas en knapp för att kopiera färgkoderna och en länk till kontaktsidan
+- Allt sker i webbläsaren – originalfilen påverkas aldrig
+
 ### Metafält
 
 | Metafält | Typ | Sätts av | Används till |
 |---|---|---|---|
-| `product.custom.palette` | Lista med färger | Appen (webhook och batch) | Färgrutor på kort och produktsida, sök på färg |
+| `product.custom.palette` | Lista med färger | Appen (webhook och batch) | Färgrutor på kort och produktsida, sök på färg, färgläggning |
 | `product.custom.palette_source` | Text | Appen | Media-id för bilden paletten räknades fram från |
 | `product.custom.dominant_color` | Färg | Appen (webhook och batch) | – |
 | `product.custom.color_families` | Lista med text | Appen (webhook och batch) | Färgfilter, liknande mönster och strukturerad data |
@@ -281,25 +293,25 @@ shopify theme push --live
 |---|---|
 | ![Produkt](docs/screenshots/produkt.png) | ![Förhandsvisning](docs/screenshots/forhandsvisning.png) |
 
-| Recensioner | Hitta på färg |
+| Färglägg mönstret själv | Hitta på färg |
 |---|---|
-| ![Recensioner](docs/screenshots/recensioner-butik.png) | ![Sök på färg](docs/screenshots/fargsok.png) |
+| ![Färglägg](docs/screenshots/farglagg.gif) | ![Sök på färg](docs/screenshots/fargsok.png) |
 
 | Levande produktkort | Önskelista |
 |---|---|
 | ![Levande produktkort](docs/screenshots/levande-kort.gif) | ![Önskelista](docs/screenshots/onskelista.png) |
 
-| Minivarukorg | Varukorg |
+| Recensioner | Minivarukorg |
 |---|---|
-| ![Minivarukorg](docs/screenshots/minivarukorg.png) | ![Varukorg](docs/screenshots/varukorg.png) |
+| ![Recensioner](docs/screenshots/recensioner-butik.png) | ![Minivarukorg](docs/screenshots/minivarukorg.png) |
+
+| Varukorg | Order i admin |
+|---|---|
+| ![Varukorg](docs/screenshots/varukorg.png) | ![Order](docs/screenshots/order-admin.png) |
 
 | Mörkt läge | Vinterläge |
 |---|---|
 | ![Mörkt läge](docs/screenshots/morkt-lage.png) | ![Vinterläge](docs/screenshots/vinterlage.png) |
-
-| Order i admin | |
-|---|---|
-| ![Order](docs/screenshots/order-admin.png) | |
 
 ---
 
