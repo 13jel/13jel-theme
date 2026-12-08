@@ -1,0 +1,10 @@
+{%- comment -%}
+  Påskägg: Konami-koden eller 13 tryck på footerns slogan.
+{%- endcomment -%}
+<script>
+  window.jelEgg = {
+    image: {{ 'jel-easter-egg.png' | asset_url | json }},
+    code: 'KONAMI13'
+  };
+</script>
+<script src="{{ 'jel-easter-egg.js' | asset_url }}" defer></script>
